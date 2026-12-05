@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_export_sync">내보내기 동기화</string>
+    <string name="playlist_export_sync_enabled">내보내기 동기화가 활성화됨. 내보내기 동기화를 중지합니다.</string>
+    <string name="playlist_export_description">재생목록 다운로드 파일을 다른 앱에서 접근할 수 있는 폴더로 자동 내보냅니다.</string>
+    <string name="playlist_export_select_folder">재생목록 내보내기 폴더 선택</string>
+    <string name="playlist_export_files">원본</string>
+    <string name="playlist_export_files_description">다운로드한 오디오 또는 동영상 형식을 그대로 유지합니다.</string>
+    <string name="playlist_export_audio">오디오만</string>
+    <string name="playlist_export_audio_description">재생목록 파일 없이 M4A 오디오 파일만 저장합니다.</string>
+    <string name="playlist_export_m3u">오디오 + 재생목록</string>
+    <string name="playlist_export_m3u_description">M4A 오디오 파일과 M3U 재생목록 파일을 함께 저장합니다.</string>
+    <string name="playlist_export_stop_confirmation">이 재생목록의 내보내기 동기화를 중지하시겠습니까?</string>
+    <string name="playlist_export_in_progress">재생목록 내보내는 중</string>
+    <string name="playlist_export_finished">재생목록 내보내기 동기화 완료</string>
+    <string name="playlist_export_failed">재생목록 내보내기 실패: %1$s</string>
+</resources>

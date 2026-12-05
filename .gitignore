@@ -1,5 +1,6 @@
 *.iml
 .gradle
+**/.gradle/
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -9,11 +10,36 @@
 /.idea/assetWizardSettings.xml
 /.idea/vcs.xml
 /.idea/*
+.vscode/
+.kotlin/
 .DS_Store
+Thumbs.db
+Desktop.ini
 /build
+**/build/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Android build artifacts & signing keys
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jks
+*.keystore
+key.properties
+
+# Logs & temporary files
+*.log
+*.hprof
+*.tmp
+*.bak
+*.swp
+
+# Local cloned submodule dependency (auto-fetched by build-apk.bat)
+dep/futopay/
 
 app/com.futo.platformplayer.stores.SubscriptionStorage.json
