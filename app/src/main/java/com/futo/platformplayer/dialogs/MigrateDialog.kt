@@ -104,17 +104,17 @@ class MigrateDialog : AlertDialog {
 
         val toMigrateCount = _store.getMissingReconstructionCount();
         _migrate_type_text.text = _store.name;
-        _migrate_count_text.text = "${toMigrateCount} items";
+        _migrate_count_text.text = _context.getString(R.string.items_count, toMigrateCount);
 
         _migrate_result_failed_text.movementMethod = ScrollingMovementMethod.getInstance()
 
         _buttonIgnore.setOnClickListener {
-            UIDialogs.toast(_context, "${toMigrateCount} items will be invisible\nWe will ask again next boot");
+            UIDialogs.toast(_context, _context.getString(R.string.items_will_be_invisible_next_boot, toMigrateCount));
             dismiss();
         };
         _buttonDelete.setOnClickListener {
             _store.deleteMissing();
-            UIDialogs.toast(_context, "Deleted ${toMigrateCount} failed items");
+            UIDialogs.toast(_context, _context.getString(R.string.deleted_failed_items_count, toMigrateCount));
             dismiss();
         };
         _buttonRestore.setOnClickListener {
@@ -163,7 +163,7 @@ class MigrateDialog : AlertDialog {
                         val realFailures = migrationResult.exceptions.filter { it !is NoPlatformClientException };
                         val pluginFailures = migrationResult.exceptions.filter { it is NoPlatformClientException };
 
-                        _migrate_result_restored_text.text = "Restored ${migrationResult.success} items";
+                        _migrate_result_restored_text.text = _context.getString(R.string.restored_items_count, migrationResult.success);
                         _migrate_result_fplugin_text.visibility = View.GONE;
 
                         if(realFailures.isNotEmpty() || migrationResult.messages.isNotEmpty()) {
@@ -186,7 +186,7 @@ class MigrateDialog : AlertDialog {
                             _buttonRetry.visibility = View.GONE;
                         } else {
                             _migrate_result_failed_count_text.visibility = View.VISIBLE;
-                            _migrate_result_failed_count_text.text = "(${migrationResult.exceptions.size} failed)"
+                            _migrate_result_failed_count_text.text = _context.getString(R.string.items_failed_count, migrationResult.exceptions.size)
                             _buttonDeleteFailed.visibility = View.VISIBLE;
                             _buttonRetry.visibility = View.VISIBLE;
                         }
@@ -195,17 +195,17 @@ class MigrateDialog : AlertDialog {
                             _migrate_result_fplugin_text.visibility = View.GONE;
                         } else {
                             _migrate_result_fplugin_text.visibility = View.VISIBLE;
-                            _migrate_result_fplugin_text.text = "Plugin not enabled for ${pluginFailures} items";
+                            _migrate_result_fplugin_text.text = _context.getString(R.string.plugin_not_enabled_for_items, pluginFailures);
                         }
 
                         _buttonDeleteFailed.setOnClickListener {
                             _store.deleteMissing();
-                            UIDialogs.toast(_context, "Deleted ${realFailures} failed items", false);
+                            UIDialogs.toast(_context, _context.getString(R.string.deleted_failed_items_count, realFailures), false);
                             dismiss();
                         };
                         _buttonOk.setOnClickListener {
                             if(migrationResult.exceptions.size > 0)
-                                UIDialogs.toast(_context, "${migrationResult.exceptions.size} items will be invisible\nWe will ask again next boot");
+                                UIDialogs.toast(_context, _context.getString(R.string.items_will_be_invisible_next_boot, migrationResult.exceptions.size));
                             dismiss();
                         }
 

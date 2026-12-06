@@ -92,7 +92,7 @@ class SubscriptionGroupListViewHolder(private val _viewGroup: ViewGroup) : AnyAd
                 _image.setBackgroundColor(Color.DKGRAY);
         }
         _textSubGroup.text = value.name;
-        _textSubGroupMeta.text = "${value.urls.size} subscriptions";
+        _textSubGroupMeta.text = itemView.context.getString(R.string.subscriptions_count, value.urls.size);
 
         if(value is SubscriptionGroup.Selectable && value.selected)
             _view.setBackgroundColor(_view.context.resources.getColor(R.color.colorPrimary, null));

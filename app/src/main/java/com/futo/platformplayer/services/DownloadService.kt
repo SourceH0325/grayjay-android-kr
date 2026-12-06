@@ -148,7 +148,7 @@ class DownloadService : Service() {
 
         val bootstrapNotif = NotificationCompat.Builder(this, DOWNLOAD_NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_download)
-            .setContentTitle("Preparing downloads...")
+            .setContentTitle(getString(R.string.preparing_downloads))
             .setOngoing(true)
             .setSilent(true)
             .build()
@@ -357,8 +357,8 @@ class DownloadService : Service() {
                 .setOngoing(true)
                 .setSilent(true)
                 .setContentIntent(PendingIntent.getActivity(this, 5, bringUpIntent, PendingIntent.FLAG_IMMUTABLE))
-                .setContentTitle("Preparing for download...")
-                .setContentText("Initializing download process...")
+                .setContentTitle(getString(R.string.preparing_for_download))
+                .setContentText(getString(R.string.initializing_download_process))
                 .setChannelId(channelId)
 
         val notif = builder.build();

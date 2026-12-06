@@ -93,7 +93,7 @@ class AutoUpdateDialog(context: Context?) : AlertDialog(context) {
                 val intent = Intent(ctx, UpdateDownloadService::class.java);
                 intent.putExtra(UpdateDownloadService.EXTRA_VERSION, _maxVersion);
                 ContextCompat.startForegroundService(ctx, intent);
-                UIDialogs.toast(context, "Downloading update in background");
+                UIDialogs.toast(context, context.getString(R.string.downloading_update_in_background));
                 dismiss();
             } else {
                 _updating = true;

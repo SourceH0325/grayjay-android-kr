@@ -92,7 +92,7 @@ class UIDialogs {
         }
 
         fun showDialogOk(context: Context, icon: Int, text: String, handler: (()->Unit)? = null) {
-            showDialog(context, icon, text, null, null, 0, Action("Ok", { handler?.invoke(); }, ActionStyle.PRIMARY));
+            showDialog(context, icon, text, null, null, 0, Action(context.getString(R.string.ok), { handler?.invoke(); }, ActionStyle.PRIMARY));
         }
 
         fun multiShowDialog(context: Context, finally: (() -> Unit)?, vararg dialogDescriptor: Descriptor?) = multiShowDialog(context, dialogDescriptor.toList(), finally);
@@ -320,7 +320,7 @@ class UIDialogs {
             return dialog;
         }
 
-        fun showGeneralErrorDialog(context: Context, msg: String, ex: Throwable? = null, button: String = "Ok", onOk: (()->Unit)? = null) {
+        fun showGeneralErrorDialog(context: Context, msg: String, ex: Throwable? = null, button: String = context.getString(R.string.ok), onOk: (()->Unit)? = null) {
             showDialog(context,
                 R.drawable.ic_error_pred,
                 msg, (if(ex != null ) "${ex.message}" else ""), if(ex is PluginException) ex.code else null,
@@ -333,11 +333,11 @@ class UIDialogs {
         fun showGeneralRetryErrorDialog(context: Context, msg: String, ex: Throwable? = null, retryAction: (() -> Unit)? = null, closeAction: (() -> Unit)? = null, mainFragment: MainFragment? = null) {
             val pluginConfig = if(ex is PluginException) ex.config else null;
             val pluginInfo = if(ex is PluginException)
-                "\nPlugin [${ex.config.name}]" else "";
+                "\n" + context.getString(R.string.plugin_bracket_name, ex.config.name) else "";
 
             var exMsg = if(ex != null ) "${ex.message}" else "";
             if(pluginConfig != null && pluginConfig is SourcePluginConfig && StatePlugins.instance.hasUpdateAvailable(pluginConfig))
-                exMsg += "\n\nAn update is available"
+                exMsg += "\n\n" + context.getString(R.string.an_update_is_available)
 
             if(mainFragment != null && pluginConfig != null && pluginConfig is SourcePluginConfig && StatePlugins.instance.hasUpdateAvailable(pluginConfig))
                 showDialog(context,

@@ -260,9 +260,9 @@ class ChannelContentsFragment(private val subType: String? = null) : Fragment(),
             pager.onPagerError.subscribe {
                 Logger.e(TAG, "Search pager failed: ${it.message}", it);
                 if(it is PluginException)
-                    UIDialogs.toast("Plugin [${it.config.name}] failed due to:\n${it.message}");
+                    UIDialogs.toast(getString(R.string.plugin_named_failed_due_to, it.config.name, it.message ?: ""));
                 else
-                    UIDialogs.toast("Plugin failed due to:\n${it.message}");
+                    UIDialogs.toast(getString(R.string.plugin_generic_failed_due_to, it.message ?: ""));
             };
         }
         else _pager = pager;
@@ -303,9 +303,9 @@ class ChannelContentsFragment(private val subType: String? = null) : Fragment(),
             pager.onPagerError.subscribe(this) {
                 Logger.e(TAG, "Search pager failed: ${it.message}", it);
                 if(it is PluginException)
-                    UIDialogs.toast("Plugin [${it.config.name}] failed due to:\n${it.message}");
+                    UIDialogs.toast(getString(R.string.plugin_named_failed_due_to, it.config.name, it.message ?: ""));
                 else
-                    UIDialogs.toast("Plugin failed due to:\n${it.message}");
+                    UIDialogs.toast(getString(R.string.plugin_generic_failed_due_to, it.message ?: ""));
             };
         }
         else pagerToSet = pager;

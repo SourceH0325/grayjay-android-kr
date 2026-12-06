@@ -202,14 +202,14 @@ class LibrarySearchFragment : MainFragment() {
                     StateLibrary.instance.searchArtists(str)
                 else listOf();
                 adapterArtists.setData(data);
-                textMetadata.text = "${data.size} artists";
+                textMetadata.text = context.getString(R.string.artists_count, data.size);
             }
             else if(recycler.adapter == adapterAlbums.adapter.adapter) {
                 val data = if(!str.isNullOrBlank())
                     StateLibrary.instance.searchAlbums(str)
                 else listOf();
                 adapterAlbums.setData(data);
-                textMetadata.text = "${data.size} albums";
+                textMetadata.text = context.getString(R.string.albums_count, data.size);
             }
             else if(recycler.adapter == adapterSongs.adapter.adapter) {
                 val data = if(!str.isNullOrBlank())
@@ -217,7 +217,7 @@ class LibrarySearchFragment : MainFragment() {
                 else listOf();
 
                 adapterSongs.setData(data);
-                textMetadata.text = "${data.size} songs";
+                textMetadata.text = context.getString(R.string.songs_count, data.size);
             }
         }
 

@@ -434,7 +434,7 @@ class StateCasting {
                         when (castConnectionState) {
                             CastConnectionState.CONNECTED -> {
                                 Logger.i(TAG, "Casting connected to [${device.name}]");
-                                UIDialogs.appToast("Connected to device")
+                                UIDialogs.appToast(StateApp.instance.context.getString(R.string.connected_to_device))
                                 synchronized(_castingDialogLock) {
                                     if(_currentDialog != null) {
                                         _currentDialog?.hide();
@@ -444,13 +444,13 @@ class StateCasting {
                             }
                             CastConnectionState.CONNECTING -> {
                                 Logger.i(TAG, "Casting connecting to [${device.name}]");
-                                UIDialogs.toast(it, "Connecting to device...")
+                                UIDialogs.toast(it, it.getString(R.string.connecting_to_device))
                                 synchronized(_castingDialogLock) {
                                     if(_currentDialog == null) {
                                         _currentDialog = UIDialogs.showDialog(context, R.drawable.ic_loader_animated, true,
                                             "Connecting to [${device.name}]",
                                             "Make sure you are on the same network\n\nVPNs and guest networks can cause issues", null, -2,
-                                            UIDialogs.Action("Disconnect", {
+                                            UIDialogs.Action(it.getString(R.string.disconnect), {
                                                 try {
                                                     device.disconnect()
                                                 } catch (e: Throwable) {
@@ -461,7 +461,7 @@ class StateCasting {
                                 }
                             }
                             CastConnectionState.DISCONNECTED -> {
-                                UIDialogs.toast(it, "Disconnected from device")
+                                UIDialogs.toast(it, it.getString(R.string.disconnected_from_device))
                                 synchronized(_castingDialogLock) {
                                     if(_currentDialog != null) {
                                         _currentDialog?.hide();

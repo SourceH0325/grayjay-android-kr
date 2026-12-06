@@ -104,13 +104,13 @@ class SyncHomeActivity : AppCompatActivity() {
 
         StateSync.instance.confirmStarted(this, onStarted = {
             if (StateSync.instance.syncService?.serverSocketFailedToStart == true) {
-                UIDialogs.toast(this, "Server socket failed to start, is the port in use?", true)
+                UIDialogs.toast(this, getString(R.string.sync_server_socket_failed), true)
             }
             if (StateSync.instance.syncService?.relayConnected == false) {
-                UIDialogs.toast(this, "Not connected to relay, remote connections will work.", false)
+                UIDialogs.toast(this, getString(R.string.sync_not_connected_relay), false)
             }
             if (StateSync.instance.syncService?.serverSocketStarted == false) {
-                UIDialogs.toast(this, "Listener not started, local connections will not work.", false)
+                UIDialogs.toast(this, getString(R.string.sync_listener_not_started), false)
             }
         }, onNotStarted = {
             finish()

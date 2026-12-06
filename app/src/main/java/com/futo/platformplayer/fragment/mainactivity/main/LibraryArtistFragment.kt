@@ -204,7 +204,7 @@ class LibraryArtistFragment : MainFragment() {
             adapter.onAddToWatchLaterClicked.subscribe { content ->
                 if (content is IPlatformVideo) {
                     if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(content), true))
-                        UIDialogs.toast("Added to watch later\n[${content.name}]")
+                        UIDialogs.toast(context.getString(R.string.added_to_watch_later_item, content.name))
                     else
                         UIDialogs.toast(context.getString(R.string.already_in_watch_later))
                 }
@@ -344,7 +344,7 @@ class LibraryArtistFragment : MainFragment() {
             _buttonSubscribe.visibility = GONE;
             _buttonSubscriptionSettings.visibility = View.GONE
             _textChannel.text = channel.name
-            _textChannelSub.text = "${channel.countTracks} songs, ${channel.countAlbums} albums";
+            _textChannelSub.text = context.getString(R.string.songs_albums_count, channel.countTracks, channel.countAlbums);
 
             var supportsPlaylists = false;
             val playlistPosition = 1
@@ -506,7 +506,7 @@ class LibraryArtistFragment : MainFragment() {
             this._artist = artist;
             val tracks = artist.getAudioTracks();
             if(tracks.getResults().isEmpty())
-                UIDialogs.appToast("No tracks found");
+                UIDialogs.appToast(context.getString(R.string.no_tracks_found));
             setPager(tracks);
         }
 

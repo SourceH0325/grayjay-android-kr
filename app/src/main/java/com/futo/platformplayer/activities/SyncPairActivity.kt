@@ -97,7 +97,7 @@ class SyncPairActivity : AppCompatActivity() {
     fun pair(url: String) {
         try {
             _layoutPairing.visibility = View.VISIBLE
-            _textPairingStatus.text = "Parsing text..."
+            _textPairingStatus.text = getString(R.string.parsing_text)
 
             if (!url.startsWith("grayjay://sync/")) {
                 throw Exception("Not a valid URL: $url")
@@ -114,7 +114,7 @@ class SyncPairActivity : AppCompatActivity() {
                 throw Exception("This device is already paired")
             }
 
-            _textPairingStatus.text = "Connecting..."
+            _textPairingStatus.text = getString(R.string.connecting_ellipsis)
 
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
@@ -154,7 +154,7 @@ class SyncPairActivity : AppCompatActivity() {
                     withContext(Dispatchers.Main) {
                         _layoutPairingError.visibility = View.VISIBLE
                         if(e.message == "Failed to connect") {
-                            _textError.text = "Failed to connect.\n\nThis may be due to not being on the same network, due to firewall, or vpn.\nSync currently operates only over local direct connections."
+                            _textError.text = getString(R.string.sync_connect_failed_desc)
                         }
                         else
                             _textError.text = e.message

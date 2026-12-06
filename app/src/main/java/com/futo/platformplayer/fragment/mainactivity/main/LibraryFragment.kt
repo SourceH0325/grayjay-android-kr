@@ -98,12 +98,12 @@ class LibraryFragment : MainFragment() {
             ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), android.Manifest.permission.READ_MEDIA_AUDIO) -> {
                 UIDialogs.showDialog(requireContext(), R.drawable.ic_library,
                     "Music permissions", "We require permissions to see your on-device music, denying this will hide the option to see local music.", null, 1,
-                    UIDialogs.Action("Ok", {
+                    UIDialogs.Action(getString(R.string.ok), {
                         StateApp?.instance?.activity?.requestPermissionAudio {
                             setPermissionResultAudio(it);
                         }
                     }, UIDialogs.ActionStyle.PRIMARY),
-                    UIDialogs.Action("Cancel", {
+                    UIDialogs.Action(getString(R.string.cancel), {
 
                     }, UIDialogs.ActionStyle.NONE));
             }
@@ -122,12 +122,12 @@ class LibraryFragment : MainFragment() {
             ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), android.Manifest.permission.READ_MEDIA_VIDEO) -> {
                 UIDialogs.showDialog(requireContext(), R.drawable.ic_library, false,
                     "Videos permissions", "We require permissions to see your on-device videos, denying this will hide the option to see local videos.", null, 1,
-                    UIDialogs.Action("Ok", {
+                    UIDialogs.Action(getString(R.string.ok), {
                         StateApp?.instance?.activity?.requestPermissionVideo {
                             setPermissionResultVideo(it);
                         }
                     }, UIDialogs.ActionStyle.PRIMARY),
-                    UIDialogs.Action("Cancel", {
+                    UIDialogs.Action(getString(R.string.cancel), {
 
                     }, UIDialogs.ActionStyle.NONE));
             }

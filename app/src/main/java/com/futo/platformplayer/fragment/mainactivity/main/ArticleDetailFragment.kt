@@ -714,7 +714,7 @@ class ArticleDetailFragment : MainFragment {
                         view.onAddToQueueClicked.subscribe { a -> StatePlayer.instance.addToQueue(a) }
                         view.onAddToWatchLaterClicked.subscribe { a ->
                             if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(content), true))
-                                UIDialogs.toast("Added to watch later\n[${content.name}]")
+                                UIDialogs.toast(context.getString(R.string.added_to_watch_later_item, content.name))
                             else
                                 UIDialogs.toast(context.getString(R.string.already_in_watch_later))
                         }

@@ -140,7 +140,7 @@ class ChannelFragment : MainFragment() {
                         null,
                         null,
                         0,
-                        UIDialogs.Action("Back", {
+                        UIDialogs.Action(context.getString(R.string.back), {
                             fragment.close(true)
                         }, UIDialogs.ActionStyle.PRIMARY)
                     )
@@ -228,7 +228,7 @@ class ChannelFragment : MainFragment() {
             adapter.onAddToWatchLaterClicked.subscribe { content ->
                 if (content is IPlatformVideo) {
                     if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(content), true))
-                        UIDialogs.toast("Added to watch later\n[${content.name}]")
+                        UIDialogs.toast(context.getString(R.string.added_to_watch_later_item, content.name))
                     else
                         UIDialogs.toast(context.getString(R.string.already_in_watch_later))
                 }

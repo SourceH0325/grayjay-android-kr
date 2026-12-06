@@ -364,7 +364,7 @@ class StateApp {
                         handle(DocumentFile.fromSingleUri(activity, uri));
                 }
                 else
-                    UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, "No access granted");
+                    UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, context.getString(R.string.no_access_granted));
             };
         }
     }
@@ -383,7 +383,7 @@ class StateApp {
                         handle(DocumentFile.fromSingleUri(activity, uri));
                 }
                 else
-                    UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, "No access granted");
+                    UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, context.getString(R.string.no_access_granted));
             };
         }
     }
@@ -409,12 +409,12 @@ class StateApp {
 
                 activity.launchForResult(intent, 99) {
                     if (it.resultCode == Activity.RESULT_OK) handle(it.data?.data)
-                    else UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, "No access granted")
+                    else UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, context.getString(R.string.no_access_granted))
                 }
             } else {
-                UIDialogs.showDialog(activity, R.drawable.ic_security, "Directory required for\n${name}", "Please select a directory for ${name}.\n${purpose}".trim(), null, 0,
-                    UIDialogs.Action("Cancel", {}),
-                    UIDialogs.Action("Ok", {
+                UIDialogs.showDialog(activity, R.drawable.ic_security, activity.getString(R.string.directory_required_for, name), activity.getString(R.string.select_directory_for, name, purpose).trim(), null, 0,
+                    UIDialogs.Action(activity.getString(R.string.cancel), {}),
+                    UIDialogs.Action(activity.getString(R.string.ok), {
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
                         if (path != null) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, path)
                         intent.flags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -424,7 +424,7 @@ class StateApp {
 
                         activity.launchForResult(intent, 99) {
                             if (it.resultCode == Activity.RESULT_OK) handle(it.data?.data)
-                            else UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, "No access granted")
+                            else UIDialogs.showDialogOk(context, R.drawable.ic_security_pred, context.getString(R.string.no_access_granted))
                         }
                     }, UIDialogs.ActionStyle.PRIMARY)
                 )
@@ -599,7 +599,7 @@ class StateApp {
                             showDialog(c, R.drawable.ic_error, "Uploaded $it", null, null, 0, copyButtonAction, okButtonAction)
                         }
                     } else {
-                        UIDialogs.toast("Failed to upload");
+                        UIDialogs.toast(context.getString(R.string.failed_to_upload));
                     }
                 } catch (e: Throwable) {
                     Logger.e(TAG, "Failed to show toast", e)
@@ -738,7 +738,7 @@ class StateApp {
         if(!Settings.instance.backup.didAskAutoBackup && !Settings.instance.backup.shouldAutomaticBackup()) {
             StateAnnouncement.instance.registerAnnouncement("backup", "Set Automatic Backup", "Configure daily backups of your data to restore in case of catastrophic failure.", AnnouncementType.SESSION, null, null, "Configure", {
                 if(context is IWithResultLauncher && !Settings.instance.storage.isStorageMainValid(context)) {
-                    UIDialogs.toast("Missing general directory");
+                    UIDialogs.toast(context.getString(R.string.missing_general_directory));
                     changeExternalGeneralDirectory(context) {
                         UIDialogs.showAutomaticBackupDialog(context);
                         StateAnnouncement.instance.deleteAnnouncement("backup");
@@ -846,13 +846,13 @@ class StateApp {
         }
         /*
         if(!Settings.instance.comments.didAskPolycentricDefault) {
-            UIDialogs.showDialog(context, R.drawable.harbor_logo, "Default Comment Section", "Grayjay supports 2 comment sections, the Platform comments and Harbor comments. You can easily toggle between them, but which would you like to be selected by default? This choice can be changed in settings.\n\nHarbor is still under active development.", null, 1,
-                UIDialogs.Action("Harbor", {
+            UIDialogs.showDialog(context, R.drawable.harbor_logo, context.getString(R.string.default_comment_section_title), context.getString(R.string.default_comment_section_desc), null, 1,
+                UIDialogs.Action(context.getString(R.string.harbor), {
                     Settings.instance.comments.didAskPolycentricDefault = true;
                     Settings.instance.comments.defaultCommentSection = 0;
                     Settings.instance.save();
                 }, UIDialogs.ActionStyle.PRIMARY, true),
-                UIDialogs.Action("Platform", {
+                UIDialogs.Action(context.getString(R.string.platform), {
                     Settings.instance.comments.didAskPolycentricDefault = true;
                     Settings.instance.comments.defaultCommentSection = 1;
                     Settings.instance.save();
@@ -864,7 +864,7 @@ class StateApp {
             }
             catch(ex: Throwable) {
                 Logger.e("StateApp", "Automatic backup failed", ex);
-                UIDialogs.toast(context, "Automatic backup failed due to:\n" + ex.message);
+                UIDialogs.toast(context, context.getString(R.string.automatic_backup_failed, ex.message ?: ""));
             }
         }
         else
@@ -1036,7 +1036,7 @@ class StateApp {
             if(hasCaptchaDialog)
                 return@launch;
             hasCaptchaDialog = true;
-            UIDialogs.showConfirmationDialog(context, "Captcha required\nPlugin [${client.config.name}]", {
+            UIDialogs.showConfirmationDialog(context, context.getString(R.string.captcha_required_plugin, client.config.name), {
                 CaptchaActivity.showCaptcha(context, client.config, exception.url, exception.body) {
                     hasCaptchaDialog = false;
 

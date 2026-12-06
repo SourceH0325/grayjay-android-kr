@@ -73,7 +73,7 @@ class BuyFragment : MainFragment() {
             _paymentManager = PaymentManager(StatePayment.instance, fragment, _overlayPaying) { success, _, exception ->
                 if(success) {
                     UIDialogs.showDialog(context, R.drawable.ic_check, context.getString(R.string.payment_succeeded), context.getString(R.string.thanks_for_your_purchase_a_key_will_be_sent_to_your_email_after_your_payment_has_been_received), null, 0,
-                        UIDialogs.Action("Ok", {
+                        UIDialogs.Action(context.getString(R.string.ok), {
                             (fragment.activity as? MainActivity)?.navigate<SettingsFragment>(withHistory = false);
                         }, UIDialogs.ActionStyle.PRIMARY)
                     );

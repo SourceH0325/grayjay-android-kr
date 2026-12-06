@@ -252,7 +252,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
                 }
             } catch (e: Throwable) {
                 Logger.i(TAG, "Failed to handle URL.", e)
-                UIDialogs.toast(this, "Failed to handle URL: ${e.message}")
+                UIDialogs.toast(this, getString(R.string.failed_to_handle_url, e.message ?: ""))
             }
         }
     }
@@ -459,10 +459,10 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
             UIDialogs.showDialog(
                 this, R.drawable.ic_disabled_visible_purple, "Disable Privacy Mode",
                 "Do you want to disable privacy mode? New videos will be tracked again.", null, 0,
-                UIDialogs.Action("Cancel", {
+                UIDialogs.Action(getString(R.string.cancel), {
                     StateApp.instance.setPrivacyMode(true);
                 }, UIDialogs.ActionStyle.NONE),
-                UIDialogs.Action("Disable", {
+                UIDialogs.Action(getString(R.string.disable), {
                     StateApp.instance.setPrivacyMode(false);
                 }, UIDialogs.ActionStyle.DANGEROUS)
             );
@@ -645,10 +645,10 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
                 getString(R.string.contribute_personal_subscriptions_list_description),
                 null,
                 0,
-                UIDialogs.Action("Cancel", {
+                UIDialogs.Action(getString(R.string.cancel), {
                     submissionStatus.setAndSave("dismissed")
                 }, UIDialogs.ActionStyle.NONE),
-                UIDialogs.Action("Upload", {
+                UIDialogs.Action(getString(R.string.upload), {
                     submissionStatus.setAndSave("submitted")
 
                     GlobalScope.launch(Dispatchers.IO) {
@@ -697,16 +697,16 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
         if(grantResults.size == 1 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
             StateApp.instance.mainAppStartedWithExternalFiles(this);
         else {
-            UIDialogs.showDialog(this, R.drawable.ic_help, "File Permissions", "Grayjay requires file permissions for exporting downloads and automatic backups", null, 0,
-                UIDialogs.Action("Cancel", {}),
-                UIDialogs.Action("Configure", {
+            UIDialogs.showDialog(this, R.drawable.ic_help, getString(R.string.file_permissions_title), getString(R.string.file_permissions_desc), null, 0,
+                UIDialogs.Action(getString(R.string.cancel), {}),
+                UIDialogs.Action(getString(R.string.configure), {
                     startActivity(Intent().apply {
                         action = android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION;
                         data = Uri.fromParts("package", packageName, null)
                     });
                 }, UIDialogs.ActionStyle.PRIMARY));
         }
-            UIDialogs.toast(this, "No external file permissions\nExporting and auto backups will not work");
+            UIDialogs.toast(this, getString(R.string.no_external_file_permissions));
     }*/
 
     private var _qrCodeLoadingDialog: AlertDialog? = null
@@ -721,7 +721,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
             _qrCodeLoadingDialog = UIDialogs.showDialog(this, R.drawable.ic_loader_animated, true,
                 "Launching QR scanner",
                 "Make sure your camera is enabled", null, -2,
-                UIDialogs.Action("Close", {
+                UIDialogs.Action(getString(R.string.close), {
                     _qrCodeLoadingDialog?.dismiss()
                     _qrCodeLoadingDialog = null
                 }));
@@ -737,7 +737,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
             _urlQrCodeResultLauncher.launch(integrator.createScanIntent())
         } catch (e: Throwable) {
             Logger.i(TAG, "Failed to handle show QR scanner.", e)
-            UIDialogs.toast(this, "Failed to show QR scanner: ${e.message}")
+            UIDialogs.toast(this, getString(R.string.failed_to_show_qr_scanner, e.message ?: ""))
         }
     }
 
@@ -1144,7 +1144,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
 
         /*
         lifecycleScope.launch(Dispatchers.Main) {
-            UISlideOverlays.showOverlay(_overlayContainer, "Import Json", "", {},
+            UISlideOverlays.showOverlay(_overlayContainer, getString(R.string.import_json_title), "", {},
                 SlideUpMenuGroup(context, "What kind of json import is this?", "",
                     SlideUpMenuItem(context, 0, "NewPipe Subscriptions", "", "NewPipeSubs", {
                     }))
@@ -1396,7 +1396,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
                     else
                      moveTaskToBack(false);
                     /*
-                    UIDialogs.showConfirmationDialog(this, "There is a video playing, are you sure you want to exit the app?", {
+                    UIDialogs.showConfirmationDialog(this, getString(R.string.exit_app_video_playing_confirm), {
                         finish();
                     })
                     */
@@ -1500,9 +1500,9 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
     val notifPermission = "android.permission.POST_NOTIFICATIONS";
     val requestPermissionLauncher =  registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
         if (isGranted)
-            UIDialogs.toast(this, "Notification permission granted");
+            UIDialogs.toast(this, getString(R.string.notification_permission_granted));
         else
-            UIDialogs.toast(this, "Notification permission denied");
+            UIDialogs.toast(this, getString(R.string.notification_permission_denied));
     }
     fun requestNotificationPermissions(reason: String) {
         when {
@@ -1514,8 +1514,8 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
                 UIDialogs.showDialog(
                     this, R.drawable.ic_notifications, "Notifications Required",
                     reason, null, 0,
-                    UIDialogs.Action("Cancel", {}),
-                    UIDialogs.Action("Enable", {
+                    UIDialogs.Action(getString(R.string.cancel), {}),
+                    UIDialogs.Action(getString(R.string.enable), {
                         requestPermissionLauncher.launch(notifPermission);
                     }, UIDialogs.ActionStyle.PRIMARY)
                 );
@@ -1595,7 +1595,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
                 resultLauncherMap.remove(code);
             }
             Logger.e(TAG, "No activity found for intent ${intent.action}", ex);
-            UIDialogs.toast(this, "No app found on this device to handle this action");
+            UIDialogs.toast(this, getString(R.string.no_app_handle_action));
         }
     }
 

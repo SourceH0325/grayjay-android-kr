@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.futo.platformplayer.R
 import com.futo.platformplayer.Settings
 import com.futo.platformplayer.UIDialogs
 import com.futo.platformplayer.UISlideOverlays
@@ -73,7 +74,7 @@ class VideoListEditorView : FrameLayout {
             }
 
             if (Settings.instance.other.playlistDeleteConfirmation) {
-                UIDialogs.showConfirmationDialog(context, "Please confirm to delete", action = {
+                UIDialogs.showConfirmationDialog(context, context.getString(R.string.confirm_delete), action = {
                     executeDelete()
                 }, cancelAction = {
 

@@ -85,7 +85,7 @@ class AddSourceOptionsActivity : AppCompatActivity() {
 
         _buttonURL.onClick.subscribe {
             val nameInput = SlideUpMenuTextInput(this, "ex. https://yourplugin.com/config.json");
-            UISlideOverlays.showOverlay(_overlayContainer, "Enter your url", "Install", {
+            UISlideOverlays.showOverlay(_overlayContainer, getString(R.string.enter_your_url), getString(R.string.install), {
 
                 val content = nameInput.text;
 

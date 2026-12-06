@@ -186,7 +186,7 @@ class RepliesOverlay : LinearLayout {
                 }
 
                 Logger.e(TAG, "Failed to load parent comment.", e)
-                UIDialogs.toast("Failed to load comment")
+                UIDialogs.toast(context.getString(R.string.failed_to_load_comment))
             }
         }
 

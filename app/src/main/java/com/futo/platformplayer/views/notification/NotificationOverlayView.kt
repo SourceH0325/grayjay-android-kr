@@ -45,7 +45,7 @@ class NotificationOverlayView: ConstraintLayout {
         adapterNotifications = recycler.asAny<Announcement, ViewHolder>(RecyclerView.VERTICAL, false, {
 
         });
-        emptyView.setText("Nothing to see here", "You don't have any notifications", R.drawable.ic_notifications)
+        emptyView.setText(context.getString(R.string.nothing_to_see_here), context.getString(R.string.no_notifications_desc), R.drawable.ic_notifications)
 
         _buttonDismissAll.setOnClickListener {
             StateAnnouncement.instance.closeAllAnnouncements();

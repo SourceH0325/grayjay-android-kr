@@ -232,11 +232,11 @@ class SubscriptionsFeedFragment : MainFragment() {
                     withContext(Dispatchers.Main) {
                         UIDialogs.showDialog(context, R.drawable.ic_security_pred,
                             context.getString(R.string.rate_limit_warning),  context.getString(R.string.this_is_a_temporary_measure_to_prevent_people_from_hitting_rate_limit_until_we_have_better_support_for_lots_of_subscriptions) + context.getString(R.string.you_have_too_many_subscriptions_for_the_following_plugins),
-                            subsByLimited.map { it.first.config.name + ": " + it.second.size + " " + context.getString(R.string.subscriptions) } .joinToString("\n"), 0, UIDialogs.Action("Refresh Anyway", {
+                            subsByLimited.map { it.first.config.name + ": " + it.second.size + " " + context.getString(R.string.subscriptions) } .joinToString("\n"), 0, UIDialogs.Action(context.getString(R.string.refresh_anyway), {
                                 _bypassRateLimit = true;
                                 loadResults(true);
                             }, UIDialogs.ActionStyle.DANGEROUS_TEXT),
-                            UIDialogs.Action("OK", {
+                            UIDialogs.Action(context.getString(R.string.ok), {
                                 finishRefreshLayoutLoader();
                                 setLoading(false);
                             }, UIDialogs.ActionStyle.PRIMARY));

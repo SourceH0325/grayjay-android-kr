@@ -91,12 +91,12 @@ class CommentDialog(context: Context?, val contextUrl: String, val contextConten
             clearFocus();
 
             if (_editComment.text.count() > PolycentricPlatformComment.MAX_COMMENT_SIZE) {
-                UIDialogs.toast(context, "Comment should be less than 5000 characters");
+                UIDialogs.toast(context, context.getString(R.string.comment_too_long));
                 return@setOnClickListener;
             }
 
             if (_editComment.text.isBlank()) {
-                UIDialogs.toast(context, "Comment should not be blank.");
+                UIDialogs.toast(context, context.getString(R.string.comment_blank));
                 return@setOnClickListener;
             }
 

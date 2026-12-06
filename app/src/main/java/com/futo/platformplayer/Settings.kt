@@ -82,7 +82,7 @@ class Settings : FragmentedStorageFileJson() {
                     it.startActivity(Intent(it, PolycentricHomeActivity::class.java));
                 }
             } else {
-                UIDialogs.toast(it, "Harbor is disabled")
+                UIDialogs.toast(it, it.getString(R.string.harbor_is_disabled))
             }
         }
     }
@@ -172,9 +172,9 @@ class Settings : FragmentedStorageFileJson() {
                 intent.setAction(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                 intent.setData(Uri.parse("package:$packageName"))
                 it.startActivity(intent)
-                UIDialogs.toast(it, "Please ignore battery optimizations for Grayjay")
+                UIDialogs.toast(it, it.getString(R.string.ignore_battery_opt_grayjay))
             } else {
-                UIDialogs.toast(it, "Battery optimizations already disabled for Grayjay")
+                UIDialogs.toast(it, it.getString(R.string.battery_opt_already_disabled))
             }
         }
     }*/
@@ -247,7 +247,7 @@ class Settings : FragmentedStorageFileJson() {
             StateMeta.instance.removeAllHiddenCreators();
             StateMeta.instance.removeAllHiddenVideos();
             StateApp.instance.activity?.let {
-                UIDialogs.toast(it, "Creators and videos should show up again");
+                UIDialogs.toast(it, it.getString(R.string.creators_videos_show_again));
             }
         }
     }
@@ -376,9 +376,9 @@ class Settings : FragmentedStorageFileJson() {
 
         @FormField(R.string.clear_channel_cache, FieldForm.BUTTON, R.string.clear_channel_cache_description, 16)
         fun clearChannelCache() {
-            UIDialogs.toast(StateApp.instance.activity!!, "Started clearing..");
+            UIDialogs.toast(StateApp.instance.activity!!, StateApp.instance.activity!!.getString(R.string.started_clearing));
             StateCache.instance.clear();
-            UIDialogs.toast(StateApp.instance.activity!!, "Finished clearing");
+            UIDialogs.toast(StateApp.instance.activity!!, StateApp.instance.activity!!.getString(R.string.finished_clearing));
         }
     }
 
@@ -744,7 +744,7 @@ class Settings : FragmentedStorageFileJson() {
         var allowLinkLocalIpv4: Boolean = false;
 
         /*TODO: Should we have a different casting quality?
-        @FormField("Preferred Casting Quality", FieldForm.DROPDOWN, "", 3)
+        @FormField(R.string.preferred_casting_quality, FieldForm.DROPDOWN, -1, 3)
         @DropdownFieldOptionsId(R.array.preferred_quality_array)
         var preferredQuality: Int = 4;
         fun getPreferredQualityPixelCount(): Int {
@@ -845,7 +845,7 @@ class Settings : FragmentedStorageFileJson() {
                 } catch (ex: Exception) {
                     withContext(Dispatchers.Main) {
                         StateApp.withContext {
-                            UIDialogs.toast(it, "Failed: " + ex.message);
+                            UIDialogs.toast(it, it.getString(R.string.failed_with_reason, ex.message ?: ""));
                         };
                     }
                 }
@@ -883,7 +883,7 @@ class Settings : FragmentedStorageFileJson() {
         fun clearStorageDownload() {
             Settings.instance.storage.storage_download = null;
             Settings.instance.save();
-            StateApp.instance.activity?.let { UIDialogs.toast(it, "Cleared download storage directory") };
+            StateApp.instance.activity?.let { UIDialogs.toast(it, it.getString(R.string.cleared_download_storage_dir)) };
         }
     }
 
@@ -961,13 +961,13 @@ class Settings : FragmentedStorageFileJson() {
             StateApp.withContext {
                 val outputDirectory = File(it.filesDir, "autoupdate");
                 if (!outputDirectory.exists()) {
-                    UIDialogs.toast("Directory does not exist");
+                    UIDialogs.toast(it.getString(R.string.directory_does_not_exist));
                     return@withContext;
                 }
 
                 File(outputDirectory, "last_version.apk").delete();
                 File(outputDirectory, "last_version.txt").delete();
-                UIDialogs.toast("Removed downloaded version");
+                UIDialogs.toast(it.getString(R.string.removed_downloaded_version));
             }
         }
     }
@@ -984,13 +984,13 @@ class Settings : FragmentedStorageFileJson() {
         fun shouldAutomaticBackup() = autoBackupEnabled
 
         @FormField(R.string.automatic_backup, FieldForm.READONLYTEXT, -1, 0)
-        val automaticBackupText get() = if(!shouldAutomaticBackup()) "None" else "Every Day";
+        val automaticBackupText get() = StateApp.instance.contextOrNull?.getString(if(!shouldAutomaticBackup()) R.string.none else R.string.every_day) ?: if(!shouldAutomaticBackup()) "None" else "Every Day";
 
         @FormField(R.string.set_automatic_backup, FieldForm.BUTTON, R.string.configure_daily_backup_in_case_of_catastrophic_failure, 1)
         fun configureAutomaticBackup() {
             StateApp.instance.activity?.let { activity ->
                 if(!Settings.instance.storage.isStorageMainValid(activity)) {
-                    UIDialogs.toast("Missing general directory")
+                    UIDialogs.toast(StateApp.instance.context.getString(R.string.missing_general_directory))
                     StateApp.instance.changeExternalGeneralDirectory(activity) {
                         UIDialogs.showAutomaticBackupDialog(activity) {
                             SettingsFragment.currentView?.reloadSettings()
@@ -1019,11 +1019,11 @@ class Settings : FragmentedStorageFileJson() {
         fun export() {
             val activity = StateApp.instance.activity ?: return;
             val fragView = SettingsFragment.currentView ?: return;
-            UISlideOverlays.showOverlay(fragView.overlay, "Select export type", null, {},
-                SlideUpMenuItem(activity, R.drawable.ic_share, "Share", "", tag = null, call = {
+            UISlideOverlays.showOverlay(fragView.overlay, activity.getString(R.string.select_export_type), null, {},
+                SlideUpMenuItem(activity, R.drawable.ic_share, activity.getString(R.string.share), "", tag = null, call = {
                     StateBackup.shareExternalBackup();
                 }),
-                SlideUpMenuItem(activity, R.drawable.ic_download, "File", "", tag = null, call = {
+                SlideUpMenuItem(activity, R.drawable.ic_download, activity.getString(R.string.file_label), "", tag = null, call = {
                     StateBackup.saveExternalBackup(activity);
                 })
             )
@@ -1043,9 +1043,9 @@ class Settings : FragmentedStorageFileJson() {
                 try {
                     if (StatePayment.instance.hasPaid) {
                         val paymentKey = StatePayment.instance.getPaymentKey()
-                        UIDialogs.showDialogOk(it, R.drawable.ic_paid, "License activated\n" + paymentKey.first)
+                        UIDialogs.showDialogOk(it, R.drawable.ic_paid, it.getString(R.string.license_activated, paymentKey.first))
                     } else {
-                        UIDialogs.showDialogOk(it, R.drawable.ic_paid, "No license activated")
+                        UIDialogs.showDialogOk(it, R.drawable.ic_paid, it.getString(R.string.no_license_activated))
                     }
                 } catch (e: Throwable) {
                     Logger.e(TAG, "Failed to show license status dialog", e)
@@ -1056,7 +1056,7 @@ class Settings : FragmentedStorageFileJson() {
         @FormField(R.string.clear_payment, FieldForm.BUTTON, R.string.deletes_license_keys_from_app, 3)
         fun clearPayment() {
             StateApp.instance.activity?.let { context ->
-                UIDialogs.showConfirmationDialog(context, "Are you sure you want to delete your license?", {
+                UIDialogs.showConfirmationDialog(context, context.getString(R.string.delete_license_confirm), {
                     StatePayment.instance.clearLicenses();
                     StateApp.instance.activity?.let {
                         UIDialogs.toast(it, it.getString(R.string.licenses_cleared_might_require_app_restart));
@@ -1158,23 +1158,23 @@ class Settings : FragmentedStorageFileJson() {
         fun configureSyncServer() {
             StateApp.instance.activity?.let { context ->
                 UIDialogs.showDialog(context, R.drawable.device_sync, false,
-                    "Enter the url to your relay server",
-                    "Using your own relay server requires a proper setup with portforwarding.\nUse at your own risk.",
+                    context.getString(R.string.enter_relay_server_url),
+                    context.getString(R.string.relay_server_warning),
                     null,
                     syncServerUrl ?: "",
                     "YourRelayServerDomain.com", 0,
-                        UIDialogs.Action("Cancel", {}),
-                        UIDialogs.Action("Reset", {
+                        UIDialogs.Action(context.getString(R.string.cancel), {}),
+                        UIDialogs.Action(context.getString(R.string.reset_action), {
                             syncServerUrl = null;
                             instance.save();
                             SettingsFragment.currentView?.reloadSettings();
-                            UIDialogs.toast("Sync server changes require a restart");
+                            UIDialogs.toast(context.getString(R.string.sync_server_restart_required));
                         }, UIDialogs.ActionStyle.ACCENT),
-                        UIDialogs.Action.withInput("Configure", {
+                        UIDialogs.Action.withInput(context.getString(R.string.configure), {
                             syncServerUrl = it?.text
                             instance.save();
                             SettingsFragment.currentView?.reloadSettings();
-                            UIDialogs.toast("Sync server changes require a restart");
+                            UIDialogs.toast(context.getString(R.string.sync_server_restart_required));
                         }, UIDialogs.ActionStyle.PRIMARY),
                     )
             }

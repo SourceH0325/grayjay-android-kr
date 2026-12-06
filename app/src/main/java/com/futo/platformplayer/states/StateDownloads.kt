@@ -324,7 +324,7 @@ class StateDownloads {
         }
         if(watchLater.isNotEmpty() && Settings.instance.downloads.shouldDownload()) {
             if(hasNew) {
-                UIDialogs.toast("Downloading [Watch Later]")
+                UIDialogs.toast(StateApp.instance.context.getString(R.string.downloading_item, StateApp.instance.context.getString(R.string.watch_later)))
                 StateApp.withContext {
                     DownloadService.getOrCreateService(it);
                 }
@@ -366,7 +366,7 @@ class StateDownloads {
         }
         if(playlist.videos.isNotEmpty() && Settings.instance.downloads.shouldDownload()) {
             if(hasNew) {
-                UIDialogs.toast("Downloading [${playlist.name}]")
+                UIDialogs.toast(StateApp.instance.context.getString(R.string.downloading_item, playlist.name))
                 StateApp.withContext {
                     DownloadService.getOrCreateService(it);
                 }
@@ -404,14 +404,14 @@ class StateDownloads {
 
             if(notify) {
                 if(Settings.instance.downloads.shouldDownload()) {
-                    UIDialogs.toast("Downloading [${shortName}]")
+                    UIDialogs.toast(StateApp.instance.context.getString(R.string.downloading_item, shortName))
                     StateApp.withContext {
                         DownloadService.getOrCreateService(it);
                     }
                     onDownloadsChanged.emit();
                 }
                 else {
-                    UIDialogs.toast("Registered [${shortName}]\n(Can't download now)");
+                    UIDialogs.toast(StateApp.instance.context.getString(R.string.registered_cant_download_now, shortName));
                 }
             }
         }
@@ -423,7 +423,7 @@ class StateDownloads {
                     R.drawable.ic_error,
                     "Failed to start download due to:\n${ex.message}", null, null,
                     0,
-                    UIDialogs.Action("Ok", {}, UIDialogs.ActionStyle.PRIMARY)
+                    UIDialogs.Action(it.getString(R.string.ok), {}, UIDialogs.ActionStyle.PRIMARY)
                 );
             }
         }
@@ -666,12 +666,12 @@ class StateDownloads {
 
                 UIDialogs.showDialogProgress(context) {
                     StateApp.instance.scopeOrNull?.launch(Dispatchers.IO) {
-                        it.setText("Exporting videos..");
+                        it.setText(context.getString(R.string.exporting_videos));
                         var i = 0;
                         var success = 0;
                         for (video in localVideos) {
                             withContext(Dispatchers.Main) {
-                                it.setText("Exporting videos...(${i}/${localVideos.size})");
+                                it.setText(context.getString(R.string.exporting_videos_progress, i, localVideos.size));
                             }
 
                             try {
@@ -694,7 +694,7 @@ class StateDownloads {
                         withContext(Dispatchers.Main) {
                             it.setProgress(1f);
                             it.dismiss();
-                            UIDialogs.appToast("Finished exporting playlist (${success} videos${if(i < success) ", ${i} errors" else ""})");
+                            UIDialogs.appToast(if(i < success) context.getString(R.string.finished_exporting_playlist_errors, success, i) else context.getString(R.string.finished_exporting_playlist, success));
                         }
                     };
                 }
@@ -705,7 +705,7 @@ class StateDownloads {
         var lastNotifyTime = -1L;
 
         UIDialogs.showDialogProgress(context) {
-            it.setText("Exporting content..");
+            it.setText(context.getString(R.string.exporting_content));
             it.setProgress(0f);
             StateApp.instance.scopeOrNull?.launch(Dispatchers.IO) {
                 val export = VideoExport(videoLocal, videoSource, audioSource, subtitleSource);

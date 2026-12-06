@@ -282,7 +282,7 @@ class RemotePlaylistFragment : MainFragment() {
                 setLoading(true)
 
                 UIDialogs.showDialogProgress(context) {
-                    it.setText("Converting playlist..")
+                    it.setText(context.getString(R.string.converting_playlist))
                     it.setProgress(0f)
 
                     _fragment.lifecycleScope.launch(Dispatchers.IO) {
@@ -298,7 +298,7 @@ class RemotePlaylistFragment : MainFragment() {
                             }
 
                             _fragment.lifecycleScope.launch(Dispatchers.Main) {
-                                UIDialogs.toast("Playlist converted")
+                                UIDialogs.toast(context.getString(R.string.playlist_converted))
                                 it.dismiss()
                                 _fragment.navigate<PlaylistFragment>(playlist)
                                 when (action) {
@@ -320,7 +320,7 @@ class RemotePlaylistFragment : MainFragment() {
                                 }
                             }
                         } catch (ex: Throwable) {
-                            UIDialogs.appToast("Failed to convert playlist.\n" + ex.message)
+                            UIDialogs.appToast(context.getString(R.string.failed_to_convert_playlist, ex.message ?: ""))
                         }
                     }
                 }

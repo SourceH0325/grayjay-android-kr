@@ -272,10 +272,11 @@ fun Long.toHumanDuration(isMs: Boolean): String {
     val secsStr = seconds.toString().padStart(2, '0');
     val prefix = if (this < 0) { "-" } else { "" };
 
+    val ko = isKoreanLocale()
     return listOf(
-        if(hours > 0) "${hours}h" else null,
-        if(mins > 0) "${mins}m" else null ,
-        if(seconds > 0) "${seconds}s" else null
+        if(hours > 0) "${hours}${if (ko) "시간" else "h"}" else null,
+        if(mins > 0) "${mins}${if (ko) "분" else "m"}" else null ,
+        if(seconds > 0) "${seconds}${if (ko) "초" else "s"}" else null
     ).filterNotNull().joinToString(" ");
 }
 

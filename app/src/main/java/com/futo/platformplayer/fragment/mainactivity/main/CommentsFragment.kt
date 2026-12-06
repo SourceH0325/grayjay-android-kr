@@ -92,7 +92,7 @@ class CommentsFragment : MainFragment() {
             StateApp.instance.scopeGetter, { StatePolycentric.instance.getMyComments() })
             .success { pager -> onCommentsLoaded(pager); }
             .exception<UnknownHostException> {
-                UIDialogs.toast("Failed to load comments");
+                UIDialogs.toast(context.getString(R.string.failed_to_load_comments));
                 setLoading(false);
             }
             .exception<Throwable> {
@@ -181,7 +181,7 @@ class CommentsFragment : MainFragment() {
         }
 
         private fun onDelete(comment: IPlatformComment) {
-            UIDialogs.showConfirmationDialog(context, "Are you sure you want to delete this comment?", {
+            UIDialogs.showConfirmationDialog(context, context.getString(R.string.delete_comment_confirm), {
                 if (comment !is PolycentricPlatformComment) {
                     return@showConfirmationDialog
                 }

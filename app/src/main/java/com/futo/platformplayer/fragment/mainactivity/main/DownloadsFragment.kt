@@ -200,7 +200,7 @@ class DownloadsFragment : MainFragment() {
                 _listActiveDownloadsContainer.visibility = GONE;
             else {
                 _listActiveDownloadsContainer.visibility = VISIBLE;
-                _listActiveDownloadsMeta.text = "(${activeDownloads.size} videos)";
+                _listActiveDownloadsMeta.text = context.getString(R.string.active_downloads_videos_count, activeDownloads.size);
 
                 _listActiveDownloads.removeAllViews();
                 for(view in activeDownloads.take(4).map { ActiveDownloadItem(context, it, _frag.lifecycleScope) })

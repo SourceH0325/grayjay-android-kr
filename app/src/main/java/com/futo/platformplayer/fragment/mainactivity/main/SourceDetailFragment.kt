@@ -166,14 +166,14 @@ class SourceDetailFragment : MainFragment() {
                                 val field = _settingsAppForm.findField("syncHistory");
                                 field?.onChanged?.subscribe { field, new, old ->
                                     if(old != new && new == true && StatePlatform.instance.isClientEnabled(config.id)) {
-                                        UIDialogs.showDialog(context, R.drawable.ic_sources, "Would you like to sync now?",
-                                            "This will attempt to update your history from the platform, when this setting is enabled, it is done during startup.", null, 0,
-                                            UIDialogs.Action("No", {
+                                        UIDialogs.showDialog(context, R.drawable.ic_sources, context.getString(R.string.sync_now_prompt),
+                                            context.getString(R.string.sync_history_now_desc), null, 0,
+                                            UIDialogs.Action(context.getString(R.string.no), {
 
                                             }),
-                                            UIDialogs.Action("Yes", {
+                                            UIDialogs.Action(context.getString(R.string.yes), {
                                                 UIDialogs.showDialogProgress(context, {
-                                                    it.setText("Importing history..");
+                                                    it.setText(context.getString(R.string.importing_history));
                                                     fragment.lifecycleScope.launch(Dispatchers.IO) {
                                                         try {
                                                             val client = StatePlatform.instance.getClient(config.id);
@@ -182,16 +182,16 @@ class SourceDetailFragment : MainFragment() {
                                                                 withContext(Dispatchers.Main) {
                                                                     it.hide();
                                                                     if(count > 0)
-                                                                        UIDialogs.showDialogOk(context, R.drawable.ic_pair_success, "Imported ${count} history items");
+                                                                        UIDialogs.showDialogOk(context, R.drawable.ic_pair_success, context.getString(R.string.imported_history_items, count));
                                                                     else
-                                                                        UIDialogs.showDialogOk(context, R.drawable.ic_help, "Imported no history items");
+                                                                        UIDialogs.showDialogOk(context, R.drawable.ic_help, context.getString(R.string.imported_no_history_items));
                                                                 }
 
                                                             }
                                                         }
                                                         catch(ex: Throwable) {
                                                             withContext(Dispatchers.Main) {
-                                                                UIDialogs.appToast("Sync History failed due to:\n" + ex.message);
+                                                                UIDialogs.appToast(context.getString(R.string.sync_history_failed, ex.message ?: ""));
                                                                 it.hide();
                                                             }
                                                         }
@@ -207,11 +207,11 @@ class SourceDetailFragment : MainFragment() {
                                 if(field.descriptor?.id == "devSubmit") {
                                     if(value is Boolean && value) {
                                         UIDialogs.showDialog(context, R.drawable.ic_warning_yellow,
-                                            "Are you sure you trust the developer?",
-                                            "Developers may gain access to sensitive data. Only enable this when you are trying to help the developer fix a bug.\nThe following domain is used:",
+                                            context.getString(R.string.trust_developer_confirm),
+                                            context.getString(R.string.trust_developer_desc),
                                                 source.config.developerSubmitUrl ?: "", 0,
-                                            UIDialogs.Action("Cancel", { field.setValue(false); }, UIDialogs.ActionStyle.NONE),
-                                            UIDialogs.Action("Enable", {  }, UIDialogs.ActionStyle.DANGEROUS));
+                                            UIDialogs.Action(context.getString(R.string.cancel), { field.setValue(false); }, UIDialogs.ActionStyle.NONE),
+                                            UIDialogs.Action(context.getString(R.string.enable), {  }, UIDialogs.ActionStyle.DANGEROUS));
                                     }
                                 }
                             }
@@ -405,7 +405,7 @@ class SourceDetailFragment : MainFragment() {
                         BigButton(c, context.getString(R.string.delete_captcha), context.getString(R.string.deletes_stored_captcha_answer_for_this_plugin), R.drawable.ic_block) {
                             clientIfExists.updateCaptcha(null);
                             updateButtons();
-                            UIDialogs.toast(context, "Captcha data deleted");
+                            UIDialogs.toast(context, context.getString(R.string.captcha_data_deleted));
                         }.apply {
                             this.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                                 setMargins(0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 5f, resources.displayMetrics).toInt(), 0, 0);
@@ -440,7 +440,7 @@ class SourceDetailFragment : MainFragment() {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("Settings Json", structure)
                     clipboard.setPrimaryClip(clip)
-                    UIDialogs.toast(context, "Copied", false);
+                    UIDialogs.toast(context, context.getString(R.string.copied), false);
                     */
                 }.apply {
                     this.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -453,22 +453,22 @@ class SourceDetailFragment : MainFragment() {
                 }.apply {
                     this.alpha = 0.5f;
                 },*/
-                if(isEmbedded) BigButton(c, "Reinstall", "Reinstall the original version that was embedded with this version of Grayjay", R.drawable.ic_refresh) {
+                if(isEmbedded) BigButton(c, c.getString(R.string.reinstall), c.getString(R.string.reinstall_embedded_desc), R.drawable.ic_refresh) {
                     val embeddedConfig = StatePlugins.instance.getEmbeddedPluginConfigFromID(context, config.id);
 
-                    UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, "Are you sure you want to downgrade (${config.version}=>${embeddedConfig?.version})?",
-                        "This will revert the plugin back to the originally embedded version.\nVersion change: ${config.version}=>${embeddedConfig?.version}", null,
-                        0, UIDialogs.Action("Cancel", {}), UIDialogs.Action("Reinstall", {
+                    UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, context.getString(R.string.downgrade_plugin_confirm, config.version.toString(), embeddedConfig?.version?.toString() ?: ""),
+                        context.getString(R.string.downgrade_plugin_desc, config.version.toString(), embeddedConfig?.version?.toString() ?: ""), null,
+                        0, UIDialogs.Action(context.getString(R.string.cancel), {}), UIDialogs.Action(context.getString(R.string.reinstall), {
                             StatePlugins.instance.updateEmbeddedPlugins(context, listOf(config.id), true);
                             reloadSource(config.id);
-                            UIDialogs.toast(context, "Embedded plugin reinstalled, may require refresh");
+                            UIDialogs.toast(context, context.getString(R.string.embedded_plugin_reinstalled));
                         }, UIDialogs.ActionStyle.DANGEROUS));
                 }.apply {
                     this.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                         setMargins(0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 5f, resources.displayMetrics).toInt(), 0, 0);
                     };
                 } else
-                    BigButton(c, "Reinstall", "Reinstall the current version from the remote repository", R.drawable.ic_refresh) {
+                    BigButton(c, c.getString(R.string.reinstall), c.getString(R.string.reinstall_remote_desc), R.drawable.ic_refresh) {
                         var newConfig: SourcePluginConfig? = null;
                         try {
                             newConfig = StatePlugins.instance.requestConfig(config?.sourceUrl ?: throw IllegalArgumentException("No config"));
@@ -476,13 +476,13 @@ class SourceDetailFragment : MainFragment() {
                         catch(ex: Throwable) {
                             Logger.e(TAG, "Failed to fetch new plugin config", ex);
                         }
-                        UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, "Are you sure you want to downgrade (${config.version}=>)?",
-                            "This will revert the plugin back to the originally embedded version.\nVersion change: ${config.version}=>${newConfig?.version}", null,
-                            0, UIDialogs.Action("Cancel", {}), UIDialogs.Action("Reinstall", {
+                        UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, context.getString(R.string.downgrade_plugin_confirm, config.version.toString(), newConfig?.version?.toString() ?: ""),
+                            context.getString(R.string.downgrade_plugin_desc, config.version.toString(), newConfig?.version?.toString() ?: ""), null,
+                            0, UIDialogs.Action(context.getString(R.string.cancel), {}), UIDialogs.Action(context.getString(R.string.reinstall), {
                                 val url = config.sourceUrl ?: return@Action;
                                 StatePlugins.instance.installPlugin(context, fragment.lifecycleScope, url) {
                                     reloadSource(config.id);
-                                    UIDialogs.toast(context, "Plugin reinstalled, may require refresh");
+                                    UIDialogs.toast(context, context.getString(R.string.plugin_reinstalled));
                                 }
                             }, UIDialogs.ActionStyle.DANGEROUS));
                     }.apply {
@@ -504,10 +504,10 @@ class SourceDetailFragment : MainFragment() {
                 return;
 
             if(config.authentication.loginWarning != null) {
-                UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, "Login Warning",
+                UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, context.getString(R.string.login_warning),
                     config.authentication.loginWarning, null, 0,
-                    UIDialogs.Action("Cancel", {}, UIDialogs.ActionStyle.NONE),
-                    UIDialogs.Action("Login", {
+                    UIDialogs.Action(context.getString(R.string.cancel), {}, UIDialogs.ActionStyle.NONE),
+                    UIDialogs.Action(context.getString(R.string.login), {
                         LoginFragment.showLogin(config) {//LoginActivity.showLogin(StateApp.instance.context, config) {
                             try {
                                 StatePlugins.instance.setPluginAuth(config.id, it);

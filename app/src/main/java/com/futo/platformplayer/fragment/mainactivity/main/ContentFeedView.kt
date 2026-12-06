@@ -90,7 +90,7 @@ abstract class ContentFeedView<TFragment> : FeedView<TFragment, IPlatformContent
         adapter.onAddToWatchLaterClicked.subscribe(this) {
             if(it is IPlatformVideo) {
                 if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(it), true))
-                    UIDialogs.toast("Added to watch later\n[${it.name}]");
+                    UIDialogs.toast(context.getString(R.string.added_to_watch_later_item, it.name));
                 else
                     UIDialogs.toast(context.getString(R.string.already_in_watch_later))
             }
@@ -212,7 +212,7 @@ abstract class ContentFeedView<TFragment> : FeedView<TFragment, IPlatformContent
             fragment.navigate<WebDetailFragment>(content);
         }
         else
-            UIDialogs.appToast("Unknown content type [" + content.contentType.name + "]");
+            UIDialogs.appToast(context.getString(R.string.unknown_content_type, content.contentType.name));
     }
     protected open fun onContentUrlClicked(url: String, contentType: ContentType) {
         when(contentType) {

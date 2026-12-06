@@ -133,9 +133,9 @@ class SubscriptionGroupFragment : MainFragment() {
                 it.itemView.setPadding(0, dp6, 0, dp6);
                 it.onClick.subscribe { channel ->
                     //disableCreator(channel);
-                    UIDialogs.showDialog(context, R.drawable.ic_trash, "Delete", "Are you sure you want to delete\n[${channel.name}]?", null, 0,
-                        UIDialogs.Action("Cancel", {}),
-                        UIDialogs.Action("Delete", {
+                    UIDialogs.showDialog(context, R.drawable.ic_trash, context.getString(R.string.delete), context.getString(R.string.delete_item_confirm, channel.name), null, 0,
+                        UIDialogs.Action(context.getString(R.string.cancel), {}),
+                        UIDialogs.Action(context.getString(R.string.delete), {
                             _group?.let {
                                 it.urls.remove(channel.url);
                                 save();
@@ -176,9 +176,9 @@ class SubscriptionGroupFragment : MainFragment() {
             }
             _buttonDelete.setOnClickListener {
                 _group?.let { g ->
-                    UIDialogs.showDialog(context, R.drawable.ic_trash, "Delete Group", "Are you sure you want to this group?\n[${g.name}]?", null, 0,
-                        UIDialogs.Action("Cancel", {}),
-                        UIDialogs.Action("Delete", {
+                    UIDialogs.showDialog(context, R.drawable.ic_trash, context.getString(R.string.delete_group), context.getString(R.string.delete_group_confirm, g.name), null, 0,
+                        UIDialogs.Action(context.getString(R.string.cancel), {}),
+                        UIDialogs.Action(context.getString(R.string.delete), {
                             StateSubscriptionGroups.instance.deleteSubscriptionGroup(g.id, true);
                             _didDelete = true;
                             fragment.close(true);
@@ -193,7 +193,7 @@ class SubscriptionGroupFragment : MainFragment() {
 
             _topbar.setButtons(
                 Pair(R.drawable.ic_share) {
-                    UIDialogs.toast(context, "Coming soon");
+                    UIDialogs.toast(context, context.getString(R.string.coming_soon));
                 }
             );
 
@@ -209,7 +209,7 @@ class SubscriptionGroupFragment : MainFragment() {
         fun editName(group: SubscriptionGroup) {
             val editView = SlideUpMenuTextInput(context, "Group name");
             editView.text = group.name;
-            UISlideOverlays.showOverlay(_overlay, "Edit name", "Save", {
+            UISlideOverlays.showOverlay(_overlay, context.getString(R.string.edit_name), context.getString(R.string.save), {
                 editView.deactivate();
                 val text = editView.text;
                 if(!text.isNullOrEmpty()) {
@@ -298,7 +298,7 @@ class SubscriptionGroupFragment : MainFragment() {
 
         fun onHide() {
             if(!_didDelete && _group != null && StateSubscriptionGroups.instance.getSubscriptionGroup(_group!!.id) === null) {
-                UIDialogs.toast(context, "Group creation cancelled");
+                UIDialogs.toast(context, context.getString(R.string.group_creation_cancelled));
             }
         }
 
@@ -330,7 +330,7 @@ class SubscriptionGroupFragment : MainFragment() {
         }
 
         private fun updateMeta() {
-            _textGroupMeta.text = "${_group?.urls?.size} creators";
+            _textGroupMeta.text = context.getString(R.string.creators_count, _group?.urls?.size ?: 0);
         }
     }
 }

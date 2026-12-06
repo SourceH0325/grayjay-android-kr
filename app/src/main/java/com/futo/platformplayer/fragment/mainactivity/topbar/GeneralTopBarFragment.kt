@@ -103,7 +103,7 @@ class GeneralTopBarFragment : TopFragment() {
                 navigate<SuggestionsFragment>(SuggestionsFragmentData("", SearchType.PLAYLIST));
             } else if (currentMain is LibraryFragment) {
                 if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    UIDialogs.toast("Your Android version is too old for Mediastore search", true);
+                    UIDialogs.toast(getString(R.string.android_too_old_mediastore), true);
                 }
                 else
                     navigate<LibrarySearchFragment>();

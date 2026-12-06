@@ -161,7 +161,7 @@ class ImportDialog : AlertDialog {
                         val realFailures = migrationResult.exceptions.filter { it !is NoPlatformClientException };
                         val pluginFailures = migrationResult.exceptions.filter { it is NoPlatformClientException };
 
-                        _import_result_restored_text.text = "Imported ${migrationResult.success} items";
+                        _import_result_restored_text.text = _context.getString(R.string.imported_items_count, migrationResult.success);
                         _import_result_fplugin_text.visibility = View.GONE;
 
                         if(realFailures.isNotEmpty() || migrationResult.messages.isNotEmpty()) {
@@ -183,7 +183,7 @@ class ImportDialog : AlertDialog {
                             _buttonRetry.visibility = View.GONE;
                         } else {
                             _import_result_failed_count_text.visibility = View.VISIBLE;
-                            _import_result_failed_count_text.text = "(${migrationResult.exceptions.size} failed)"
+                            _import_result_failed_count_text.text = _context.getString(R.string.items_failed_count, migrationResult.exceptions.size)
                             _buttonCancelImport.visibility = View.VISIBLE;
                             _buttonRetry.visibility = View.VISIBLE;
                         }
@@ -192,7 +192,7 @@ class ImportDialog : AlertDialog {
                             _import_result_fplugin_text.visibility = View.GONE;
                         } else {
                             _import_result_fplugin_text.visibility = View.VISIBLE;
-                            _import_result_fplugin_text.text = "Plugin not enabled for ${pluginFailures} items";
+                            _import_result_fplugin_text.text = _context.getString(R.string.plugin_not_enabled_for_items, pluginFailures);
                         }
 
                         _buttonCancelImport.setOnClickListener {
@@ -200,7 +200,7 @@ class ImportDialog : AlertDialog {
                         };
                         _buttonOk.setOnClickListener {
                             if(migrationResult.exceptions.size > 0)
-                                UIDialogs.toast(_context, "${migrationResult.exceptions.size} items will be invisible\nWe will ask again next boot");
+                                UIDialogs.toast(_context, _context.getString(R.string.items_will_be_invisible_next_boot, migrationResult.exceptions.size));
                             dismiss();
                         }
 

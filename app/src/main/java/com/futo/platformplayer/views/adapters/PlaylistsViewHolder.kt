@@ -55,7 +55,7 @@ class PlaylistsViewHolder : ViewHolder {
         }
 
         _textName.text = p.name;
-        _textMetadata.text = "${p.videos.size} videos";
+        _textMetadata.text = itemView.context.getString(R.string.videos_count, p.videos.size);
         playlist = p;
     }
 }

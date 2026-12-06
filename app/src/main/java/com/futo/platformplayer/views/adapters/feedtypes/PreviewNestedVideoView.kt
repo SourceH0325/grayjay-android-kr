@@ -59,7 +59,7 @@ class PreviewNestedVideoView : PreviewVideoView {
                         if (it is IPlatformVideo) {
                             onAddToClicked.emit(it);
                         } else {
-                            UIDialogs.toast(context, "Content is not a video");
+                            UIDialogs.toast(context, context.getString(R.string.content_not_a_video));
                         }
                     }
                 }
@@ -74,7 +74,7 @@ class PreviewNestedVideoView : PreviewVideoView {
                         if (it is IPlatformVideo) {
                             onAddToQueueClicked.emit(it);
                         } else {
-                            UIDialogs.toast(context, "Content is not a video");
+                            UIDialogs.toast(context, context.getString(R.string.content_not_a_video));
                         }
                     }
                 }

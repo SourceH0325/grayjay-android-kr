@@ -185,10 +185,10 @@ class FieldForm : LinearLayout {
             setting.warningDialog?.let {
                 if(it.isNotBlank() && IField.isValueTrue(value)) {
                     UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, setting.warningDialog, null, null, 0,
-                        UIDialogs.Action("Cancel", {
+                        UIDialogs.Action(context.getString(R.string.cancel), {
                             f.setValue(oldValue);
                         }, UIDialogs.ActionStyle.NONE),
-                        UIDialogs.Action("Ok", { }, UIDialogs.ActionStyle.PRIMARY));
+                        UIDialogs.Action(context.getString(R.string.ok), { }, UIDialogs.ActionStyle.PRIMARY));
                 }
             }
         }
@@ -334,10 +334,10 @@ class FieldForm : LinearLayout {
                         field.onChanged.subscribe { f, value, oldValue ->
                             if(IField.isValueTrue(value))
                                 UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, context.getString(warning.messageRes), null, null, 0,
-                                    UIDialogs.Action("Cancel", {
+                                    UIDialogs.Action(context.getString(R.string.cancel), {
                                         f.setValue(oldValue);
                                     }, UIDialogs.ActionStyle.NONE),
-                                    UIDialogs.Action("Ok", {
+                                    UIDialogs.Action(context.getString(R.string.ok), {
 
                                     }, UIDialogs.ActionStyle.PRIMARY));
                         }

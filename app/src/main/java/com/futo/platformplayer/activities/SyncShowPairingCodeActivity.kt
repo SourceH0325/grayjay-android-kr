@@ -63,7 +63,7 @@ class SyncShowPairingCodeActivity : AppCompatActivity() {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager;
             val clip = ClipData.newPlainText(getString(R.string.copied_text), code);
             clipboard.setPrimaryClip(clip);
-            UIDialogs.toast(this, "Copied to clipboard")
+            UIDialogs.toast(this, getString(R.string.copied_to_clipboard))
         }
 
         val ips = getIPs()

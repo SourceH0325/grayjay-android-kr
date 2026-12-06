@@ -301,7 +301,7 @@ class ShortView : FrameLayout {
         }
 
         refreshButton.setOnLongClickListener {
-            UIDialogs.toast(context, "Reload all platform shorts pagers")
+            UIDialogs.toast(context, context.getString(R.string.reload_all_shorts_pagers))
             false
         }
 
@@ -512,7 +512,7 @@ class ShortView : FrameLayout {
                 )
                 else null, if (liveStreamVideoFormats?.isEmpty() == false) SlideUpMenuGroup(
                     this.context, context.getString(R.string.stream_video), "video", (listOf(
-                        SlideUpMenuItem(this.context, R.drawable.ic_movie, "Auto", tag = "auto", call = { player.selectVideoTrack(-1) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_movie, context.getString(R.string.auto), tag = "auto", call = { player.selectVideoTrack(-1) })
                     ) + (liveStreamVideoFormats.map {
                         SlideUpMenuItem(
                             this.context, R.drawable.ic_movie, it.label ?: it.containerMimeType
@@ -782,30 +782,30 @@ class ShortView : FrameLayout {
         }.exception<NoPlatformClientException> {
             Logger.w(TAG, "exception<NoPlatformClientException>", it)
             UIDialogs.showDialog(
-                context, R.drawable.ic_sources, "No source enabled to support this video\n(${url})", null, null, 0, UIDialogs.Action("Close", { }, UIDialogs.ActionStyle.PRIMARY)
+                context, R.drawable.ic_sources, context.getString(R.string.no_source_enabled_video, url), null, null, 0, UIDialogs.Action(context.getString(R.string.close), { }, UIDialogs.ActionStyle.PRIMARY)
             )
         }.exception<ScriptLoginRequiredException> { e ->
             Logger.w(TAG, "exception<ScriptLoginRequiredException>", e)
             UIDialogs.showDialog(
-                context, R.drawable.ic_security, "Authentication", e.message, null, 0, UIDialogs.Action("Cancel", {}), UIDialogs.Action("Login", {
+                context, R.drawable.ic_security, context.getString(R.string.authentication), e.message, null, 0, UIDialogs.Action(context.getString(R.string.cancel), {}), UIDialogs.Action(context.getString(R.string.login), {
                 val id = e.config.let { if (it is SourcePluginConfig) it.id else null }
                 val didLogin =
                     if (id == null) false else StatePlugins.instance.loginPlugin(context, id) {
                         loadVideo(url)
                     }
-                if (!didLogin) UIDialogs.showDialogOk(context, R.drawable.ic_error_pred, "Failed to login")
+                if (!didLogin) UIDialogs.showDialogOk(context, R.drawable.ic_error_pred, context.getString(R.string.failed_to_login))
             }, UIDialogs.ActionStyle.PRIMARY)
             )
         }.exception<ContentNotAvailableYetException> {
             Logger.w(TAG, "exception<ContentNotAvailableYetException>", it)
-            UIDialogs.showSingleButtonDialog(context, R.drawable.ic_schedule, "Video is available in ${it.availableWhen}.", "Close") { }
+            UIDialogs.showSingleButtonDialog(context, R.drawable.ic_schedule, context.getString(R.string.video_available_in, it.availableWhen), context.getString(R.string.close)) { }
         }.exception<ScriptImplementationException> {
             Logger.w(TAG, "exception<ScriptImplementationException>", it)
             UIDialogs.showGeneralRetryErrorDialog(context, context.getString(R.string.failed_to_load_video_scriptimplementationexception), it, { loadVideo(url) }, null, fragment)
         }.exception<ScriptAgeException> {
             Logger.w(TAG, "exception<ScriptAgeException>", it)
             UIDialogs.showDialog(
-                context, R.drawable.ic_lock, "Age restricted video", it.message, null, 0, UIDialogs.Action("Close", { }, UIDialogs.ActionStyle.PRIMARY)
+                context, R.drawable.ic_lock, context.getString(R.string.age_restricted_video), it.message, null, 0, UIDialogs.Action(context.getString(R.string.close), { }, UIDialogs.ActionStyle.PRIMARY)
             )
         }.exception<ScriptUnavailableException> {
             Logger.w(TAG, "exception<ScriptUnavailableException>", it)

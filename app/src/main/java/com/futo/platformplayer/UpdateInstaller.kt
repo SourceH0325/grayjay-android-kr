@@ -30,13 +30,13 @@ object UpdateInstaller {
     fun startInstall(context: Context, version: Int, apkFile: File) {
         if (!apkFile.exists()) {
             Logger.w(TAG, "APK file does not exist: ${apkFile.absolutePath}")
-            UIDialogs.toast(context, "Update file missing")
+            UIDialogs.toast(context, context.getString(R.string.update_file_missing))
             UpdateNotificationManager.showInstallFailedNotification(context, version, apkFile, "APK file does not exist.")
             return
         }
 
         if (BuildConfig.IS_PLAYSTORE_BUILD) {
-            UIDialogs.toast(context, "Updates are managed by the Play Store")
+            UIDialogs.toast(context, context.getString(R.string.updates_managed_play_store))
             UpdateNotificationManager.showInstallFailedNotification(context, version, apkFile, "Updates are managed by the Play Store.")
             return
         }
@@ -44,7 +44,7 @@ object UpdateInstaller {
         try {
             val pm = context.packageManager
             if (!pm.canRequestPackageInstalls()) {
-                UIDialogs.toast(context, "Allow this app to install updates, then try again")
+                UIDialogs.toast(context, context.getString(R.string.allow_install_updates_retry))
                 UpdateNotificationManager.showInstallFailedNotification(context, version, apkFile, "Install update permission was missing.")
 
                 val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
@@ -132,7 +132,7 @@ object UpdateInstaller {
             } else {
                 Logger.w(TAG, "Update install failed: $result")
                 UpdateNotificationManager.showInstallFailedNotification(context, version, apkFile, result)
-                UIDialogs.showGeneralErrorDialog(context, "Install failed due to:\n$result")
+                UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.install_failed_due_to, result))
                 StateUpdate.instance.setUiReady(version, apkFile)
             }
         } catch (e: Throwable) {

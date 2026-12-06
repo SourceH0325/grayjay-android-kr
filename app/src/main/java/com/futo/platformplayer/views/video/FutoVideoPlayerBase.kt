@@ -1,5 +1,6 @@
 package com.futo.platformplayer.views.video
 
+import com.futo.platformplayer.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
@@ -1246,7 +1247,7 @@ abstract class FutoVideoPlayerBase : RelativeLayout {
         if(error != null && error.cause is HlsPlaylistTracker.PlaylistStuckException) {
             Logger.e(TAG, "PlaylistStuckException");
             reloadMediaSource(true, true);
-            UIDialogs.toast("Live playback error, reloading..");
+            UIDialogs.toast(context.getString(R.string.live_playback_error_reloading));
             return;
         }
 

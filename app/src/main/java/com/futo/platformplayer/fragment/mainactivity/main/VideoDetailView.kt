@@ -451,7 +451,7 @@ class VideoDetailView : ConstraintLayout {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager;
             val clip = ClipData.newPlainText("Video Title", (it as TextView).text);
             clipboard.setPrimaryClip(clip);
-            UIDialogs.toast(context, "Copied", false)
+            UIDialogs.toast(context, context.getString(R.string.copied), false)
             // let other interactions happen based on the touch
             false
         }
@@ -609,7 +609,7 @@ class VideoDetailView : ConstraintLayout {
                         _player.seekTo((chapter.timeEnd * 1000).toLong());
                     }
 
-                    UIDialogs.toast(context, "Skipped chapter [${chapter.name}]", false);
+                    UIDialogs.toast(context, context.getString(R.string.skipped_chapter, chapter.name), false);
                 }
             }
         };
@@ -1063,7 +1063,7 @@ class VideoDetailView : ConstraintLayout {
                     } else if(devices.size == 1){
                         val device = devices.first();
                         Logger.i(TAG, "Send to device? (public key: ${device.remotePublicKey}): " + videoToSend.url)
-                        UIDialogs.showConfirmationDialog(context, "Would you like to open\n[${videoToSend.name}]\non '${device.displayName}'" , {
+                        UIDialogs.showConfirmationDialog(context, context.getString(R.string.open_on_device_confirm, videoToSend.name, device.displayName) , {
                             Logger.i(TAG, "Send to device confirmed (public key: ${device.remotePublicKey}): " + videoToSend.url)
 
                             fragment.lifecycleScope.launch(Dispatchers.IO) {
@@ -1553,7 +1553,7 @@ class VideoDetailView : ConstraintLayout {
                     _chapters = null;
 
                     /*withContext(Dispatchers.Main) {
-                        UIDialogs.toast(context, "Failed to get chapters\n" + ex.message);
+                        UIDialogs.toast(context, context.getString(R.string.failed_to_get_chapters, ex.message ?: ""));
                     }*/
                 }
                 try {
@@ -1883,7 +1883,7 @@ class VideoDetailView : ConstraintLayout {
         val visible = shouldShowResume(positionMs)
         if (visible) {
             _layoutResume.visibility = View.VISIBLE
-            _textResume.text = "Resume at ${_historicalPosition.toHumanTime(false)}"
+            _textResume.text = context.getString(R.string.resume_at, _historicalPosition.toHumanTime(false))
         } else {
             _layoutResume.visibility = View.GONE
             _textResume.text = ""
@@ -1977,7 +1977,7 @@ class VideoDetailView : ConstraintLayout {
                 //_liveChat?.handleEvents(listOf(LiveEventComment("SYSTEM", null, "Failed to load live chat:\n" + ex.message, "#FF0000")))
                 /*
                 fragment.lifecycleScope.launch(Dispatchers.Main) {
-                    UIDialogs.showGeneralRetryErrorDialog(context, "Failed to load live chat", ex, { loadLiveChat(video); });
+                    UIDialogs.showGeneralRetryErrorDialog(context, context.getString(R.string.failed_to_load_live_chat), ex, { loadLiveChat(video); });
                 } */
             }
         }
@@ -2124,14 +2124,14 @@ class VideoDetailView : ConstraintLayout {
         }
 
         if (_castReloadCount >= CAST_MAX_RELOADS) {
-            UIDialogs.appToast("Casting stopped: YouTube keeps rejecting the playback token. Try reopening the video.");
+            UIDialogs.appToast(context.getString(R.string.casting_stopped_youtube_token));
             fallBackToLocalPlayback(lastPositionMilliseconds);
             return;
         }
         _castReloadCount++;
 
         Logger.i(TAG, "Cast token rejected, re-fetching the source and re-casting (attempt $_castReloadCount)", error);
-        UIDialogs.toast("Casting: refreshing the stream ($_castReloadCount)");
+        UIDialogs.toast(context.getString(R.string.casting_refreshing_stream, _castReloadCount));
 
         val device = StateCasting.instance.activeDevice;
         val resumeMs = if (device != null && device.expectedCurrentTime > 0.0)
@@ -2155,7 +2155,7 @@ class VideoDetailView : ConstraintLayout {
             } catch (e: Throwable) {
                 Logger.e(TAG, "Failed to refresh the source for casting", e);
                 withContext(Dispatchers.Main) {
-                    UIDialogs.appToast("Casting stopped: could not refresh the stream.");
+                    UIDialogs.appToast(context.getString(R.string.casting_stopped_refresh_failed));
                     fallBackToLocalPlayback(resumeMs);
                 }
             }
@@ -2312,7 +2312,7 @@ class VideoDetailView : ConstraintLayout {
                 _didTriggerDatasourceError = true;
                 _didTriggerDatasourceErrorCount++;
 
-                UIDialogs.toast("Detected video error, attempting automatic reload (${_didTriggerDatasourceErrorCount})");
+                UIDialogs.toast(context.getString(R.string.video_error_auto_reload, _didTriggerDatasourceErrorCount));
                 Logger.i(TAG, "Block detected, attempting bypass (_didTriggerDatasourceErrorCount = ${_didTriggerDatasourceErrorCount})");
 
                 //return;
@@ -2694,7 +2694,7 @@ class VideoDetailView : ConstraintLayout {
             else null,
             if (castUmpSource != null) SlideUpMenuGroup(
                 this.context, context.getString(R.string.stream_video), "video", (listOf(
-                    SlideUpMenuItem(this.context, R.drawable.ic_movie, "Auto", tag = "auto",
+                    SlideUpMenuItem(this.context, R.drawable.ic_movie, context.getString(R.string.auto), tag = "auto",
                         call = { handleSelectUmpCastQuality(-1) })
                 ) + (castUmpSource.videoFormats
                     .filter { it.height > 0 }
@@ -2712,7 +2712,7 @@ class VideoDetailView : ConstraintLayout {
             )
             else if (liveStreamVideoFormats?.isEmpty() == false) SlideUpMenuGroup(
                 this.context, context.getString(R.string.stream_video), "video", (listOf(
-                    SlideUpMenuItem(this.context, R.drawable.ic_movie, "Auto", tag = "auto", call = { _player.selectVideoTrack(-1) })
+                    SlideUpMenuItem(this.context, R.drawable.ic_movie, context.getString(R.string.auto), tag = "auto", call = { _player.selectVideoTrack(-1) })
                 ) + (liveStreamVideoFormats.map {
                     SlideUpMenuItem(this.context, R.drawable.ic_movie, it.label
                         ?: it.containerMimeType
@@ -2724,7 +2724,7 @@ class VideoDetailView : ConstraintLayout {
             else null,
             if(liveStreamAudioFormats?.isEmpty() == false)
                 SlideUpMenuGroup(this.context, context.getString(R.string.stream_audio), "audio", (listOf(
-                    SlideUpMenuItem(this.context, R.drawable.ic_music, "Auto", tag = "auto",
+                    SlideUpMenuItem(this.context, R.drawable.ic_music, context.getString(R.string.auto), tag = "auto",
                         call = { _player.clearAudioTrackSelection() })
                 ) + liveStreamAudioFormats
                         .map { option ->
@@ -3272,13 +3272,13 @@ class VideoDetailView : ConstraintLayout {
                             fragment.minimizeVideoDetail()
                             fragment.navigate<ChannelFragment>(it)
                         } else
-                            UIDialogs.appToast("No author url present");
+                            UIDialogs.appToast(context.getString(R.string.no_author_url_present));
                     }
 
                     onAddToWatchLaterClicked.subscribe(this) {
                         if(it is IPlatformVideo) {
                             if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(it), true))
-                                UIDialogs.toast("Added to watch later\n[${it.name}]");
+                                UIDialogs.toast(context.getString(R.string.added_to_watch_later_item, it.name));
                             else
                                 UIDialogs.toast(context.getString(R.string.already_in_watch_later))
                         }
@@ -3550,9 +3550,9 @@ class VideoDetailView : ConstraintLayout {
             if (!nextVideo()) {
                 UIDialogs.showDialog(context,
                     R.drawable.ic_sources,
-                    "No source enabled to support this video\n(${_url})", null, null,
+                    context.getString(R.string.no_source_enabled_video, _url), null, null,
                     0,
-                    UIDialogs.Action("Back", {
+                    UIDialogs.Action(context.getString(R.string.back), {
                         this@VideoDetailView.onClose.emit();
                     }, UIDialogs.ActionStyle.PRIMARY)
                 );
@@ -3563,9 +3563,9 @@ class VideoDetailView : ConstraintLayout {
         .exception<ScriptLoginRequiredException> { e ->
             Logger.w(TAG, "exception<ScriptLoginRequiredException>", e);
 
-            UIDialogs.showDialog(context, R.drawable.ic_security, "Authentication", e.message, null, 0,
-                UIDialogs.Action("Cancel", {}),
-                UIDialogs.Action("Login", {
+            UIDialogs.showDialog(context, R.drawable.ic_security, context.getString(R.string.authentication), e.message, null, 0,
+                UIDialogs.Action(context.getString(R.string.cancel), {}),
+                UIDialogs.Action(context.getString(R.string.login), {
                     val id = e.config.let { if(it is SourcePluginConfig) it.id else null };
                     val didLogin = if(id == null)
                         false
@@ -3580,7 +3580,7 @@ class VideoDetailView : ConstraintLayout {
                         }
                     }
                     if(!didLogin)
-                        UIDialogs.showDialogOk(context, R.drawable.ic_error_pred, "Failed to login");
+                        UIDialogs.showDialogOk(context, R.drawable.ic_error_pred, context.getString(R.string.failed_to_login));
                 }, UIDialogs.ActionStyle.PRIMARY));
         }
         .exception<ContentNotAvailableYetException> {
@@ -3589,8 +3589,8 @@ class VideoDetailView : ConstraintLayout {
             if (!nextVideo()) {
                 UIDialogs.showSingleButtonDialog(context,
                     R.drawable.ic_schedule,
-                    "Video is available in ${it.availableWhen}.",
-                    "Back", {
+                    context.getString(R.string.video_available_in, it.availableWhen),
+                    context.getString(R.string.back), {
                         this@VideoDetailView.onClose.emit();
                     });
             }
@@ -3611,9 +3611,9 @@ class VideoDetailView : ConstraintLayout {
             if (!nextVideo()) {
                 UIDialogs.showDialog(context,
                     R.drawable.ic_lock,
-                    "Age restricted video",
+                    context.getString(R.string.age_restricted_video),
                     it.message, null, 0,
-                    UIDialogs.Action("Back", {
+                    UIDialogs.Action(context.getString(R.string.back), {
                         this@VideoDetailView.onClose.emit();
                     }, UIDialogs.ActionStyle.PRIMARY));
             } else {

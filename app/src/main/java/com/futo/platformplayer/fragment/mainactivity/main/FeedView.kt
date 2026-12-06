@@ -442,7 +442,7 @@ abstract class FeedView<TFragment, TResult, TConverted, TPager, TViewHolder> : L
         parentPager.onPagerError.subscribe(this) {
             Logger.e(TAG, "Search pager failed: ${it.message}", it);
             when (it) {
-                is PluginException -> UIDialogs.toast("Plugin [{pluginName}] failed due to:\n{exceptionMessage}".replace("{pluginName}", it.config.name).replace("{exceptionMessage}", it.message ?: ""))
+                is PluginException -> UIDialogs.toast(context.getString(R.string.plugin_named_failed_due_to, it.config.name, it.message ?: ""))
                 is CancellationException -> {
                     //Hide cancelled toast
                 }

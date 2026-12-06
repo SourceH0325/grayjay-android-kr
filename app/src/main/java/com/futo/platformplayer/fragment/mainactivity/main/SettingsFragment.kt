@@ -113,7 +113,7 @@ class SettingsFragment : MainFragment() {
                     if(Settings.instance.subscriptions.subscriptionsBackgroundUpdateInterval > 0) {
                         val notifManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager;
                         if(!notifManager.areNotificationsEnabled()) {
-                            UIDialogs.toast(context, "Notifications aren't enabled");
+                            UIDialogs.toast(context, context.getString(R.string.notifications_not_enabled));
                             activity.requestNotificationPermissions("Notifications need to be enabled for background updating to function")
                         }
                     }

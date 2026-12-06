@@ -207,7 +207,7 @@ class PlaylistFragment : MainFragment() {
         private fun savePlaylist(playlist: Playlist) {
             StatePlaylists.instance.playlistStore.save(playlist)
             StateDownloads.instance.syncPlaylistExport(playlist.id)
-            UIDialogs.toast("Playlist saved")
+            UIDialogs.toast(context.getString(R.string.playlist_saved))
         }
 
         private fun copyPlaylist(playlist: Playlist) {
@@ -220,7 +220,7 @@ class PlaylistFragment : MainFragment() {
             }
             StatePlaylists.instance.playlistStore.save(playlist.makeCopy(newName))
             _fragment.navigate<PlaylistsFragment>(withHistory = false)
-            UIDialogs.toast("Playlist copied")
+            UIDialogs.toast(context.getString(R.string.playlist_copied))
         }
 
         fun onShown(parameter: Any?) {
@@ -314,7 +314,7 @@ class PlaylistFragment : MainFragment() {
         private fun download() {
             val playlist = _playlist ?: return
             if (!StatePlaylists.instance.playlistStore.hasItem { it.id == playlist.id }) {
-                UIDialogs.showConfirmationDialog(context, "Playlist must be saved to download", {
+                UIDialogs.showConfirmationDialog(context, context.getString(R.string.playlist_must_be_saved_download), {
                     savePlaylist(playlist)
                     download()
                 })
@@ -347,7 +347,7 @@ class PlaylistFragment : MainFragment() {
         override fun onEditClick() {
             val playlist = _playlist ?: return
             if (!StatePlaylists.instance.playlistStore.hasItem { it.id == playlist.id }) {
-                UIDialogs.showConfirmationDialog(context, "Playlist must be saved to edit the name", {
+                UIDialogs.showConfirmationDialog(context, context.getString(R.string.playlist_must_be_saved_edit_name), {
                     savePlaylist(playlist)
                     onEditClick()
                 })

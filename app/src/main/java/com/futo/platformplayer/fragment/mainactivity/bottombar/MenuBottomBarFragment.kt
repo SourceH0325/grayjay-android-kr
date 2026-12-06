@@ -136,11 +136,11 @@ class MenuBottomBarFragment : MainActivityFragment() {
             _toggleAirplaneMode.setOnClickListener {
                 if(StateApp.instance.airplaneMode) {
                     StateApp.instance.setAirMode(false);
-                    UIDialogs.appToast("Airplane mode disabled");
+                    UIDialogs.appToast(context.getString(R.string.airplane_mode_disabled));
                 }
                 else {
                     StateApp.instance.setAirMode(true);
-                    UIDialogs.appToast("Airplane mode enabled");
+                    UIDialogs.appToast(context.getString(R.string.airplane_mode_enabled));
                 }
             }
 
@@ -157,20 +157,20 @@ class MenuBottomBarFragment : MainActivityFragment() {
             _togglePrivacy.setOnClickListener {
                 if(StateApp.instance.privateMode) {
                     StateApp.instance.setPrivacyMode(false);
-                    UIDialogs.appToast("Privacy mode disabled");
+                    UIDialogs.appToast(context.getString(R.string.privacy_mode_disabled));
                 }
                 else {
                     StateApp.instance.setPrivacyMode(true);
-                    UIDialogs.appToast("Privacy mode enabled");
+                    UIDialogs.appToast(context.getString(R.string.privacy_mode_enabled));
 
                     if(Settings.instance.other.showPrivacyModeDialog)
-                        UIDialogs.showDialog(it.context ?: return@setOnClickListener, R.drawable.incognito, "Privacy Mode",
-                            "All requests will be processed anonymously (any logins will be disabled except for the personalized home page), local playback and history tracking will also be disabled.\n\nTap the icon to disable.", null, 0,
-                            UIDialogs.Action("Don't show again", {
+                        UIDialogs.showDialog(it.context ?: return@setOnClickListener, R.drawable.incognito, context.getString(R.string.privacy_mode_title),
+                            context.getString(R.string.privacy_mode_description), null, 0,
+                            UIDialogs.Action(context.getString(R.string.dont_show_again), {
                                 Settings.instance.other.showPrivacyModeDialog = false;
                                 Settings.instance.save();
                             }, UIDialogs.ActionStyle.NONE),
-                            UIDialogs.Action("Understood", {
+                            UIDialogs.Action(context.getString(R.string.understood), {
 
                             }, UIDialogs.ActionStyle.PRIMARY));
                 }

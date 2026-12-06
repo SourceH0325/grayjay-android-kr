@@ -56,7 +56,7 @@ class CreatorSelectOverlay: ConstraintLayout {
             creatorView.itemView.setPadding(0, dp6, 0, dp6);
             creatorView.onClick.subscribe {
                 if(it.channel.thumbnail == null) {
-                    UIDialogs.toast(context, "No thumbnail found");
+                    UIDialogs.toast(context, context.getString(R.string.no_thumbnail_found));
                     return@subscribe;
                 }
                 if(_selected.contains(it.channel.url))

@@ -153,18 +153,18 @@ class ImportPlaylistsFragment : MainFragment() {
                     val playlistsToImport = _items.filter { i -> i.selected }.toList();
 
                     UIDialogs.showDialogProgress(context) {
-                        it.setText("Importing playlists..");
+                        it.setText(context.getString(R.string.importing_playlists));
                         it.setProgress(0f);
                         _fragment.lifecycleScope.launch(Dispatchers.IO) {
                             for ((i, playlistToImport) in playlistsToImport.withIndex()) {
                                 withContext(Dispatchers.Main) {
-                                    it.setText("Importing playlists..\n[${playlistToImport.playlist.name}]");
+                                    it.setText(context.getString(R.string.importing_playlists_item, playlistToImport.playlist.name));
                                 }
                                 try {
                                     StatePlaylists.instance.createOrUpdatePlaylist(playlistToImport.playlist.toPlaylist());
                                 }
                                 catch(ex: Throwable) {
-                                    UIDialogs.appToast("Failed to import [${playlistToImport.playlist.name}]\n" + ex.message);
+                                    UIDialogs.appToast(context.getString(R.string.failed_to_import_item, playlistToImport.playlist.name, ex.message ?: ""));
                                 }
                                 withContext(Dispatchers.Main) {
                                     it.setProgress(i.toDouble() / playlistsToImport.size);

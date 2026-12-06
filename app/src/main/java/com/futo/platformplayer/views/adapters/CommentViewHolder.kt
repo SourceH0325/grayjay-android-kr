@@ -114,7 +114,7 @@ class CommentViewHolder : ViewHolder {
             val text = comment?.message.orEmpty()
             val clip = ClipData.newPlainText("Comment", text)
             clipboard.setPrimaryClip(clip)
-            UIDialogs.toast(viewGroup.context, "Copied", false)
+            UIDialogs.toast(viewGroup.context, viewGroup.context.getString(R.string.copied), false)
             true
         }
 

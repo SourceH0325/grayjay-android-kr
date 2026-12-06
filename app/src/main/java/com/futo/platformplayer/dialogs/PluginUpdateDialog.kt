@@ -122,11 +122,11 @@ class PluginUpdateDialog : AlertDialog {
                 _textChangelog.movementMethod = ScrollingMovementMethod();
                 val changelog = _newConfig.changelog!![changelogVersion]!!;
                 if(changelog.size > 1) {
-                    _textChangelog.text = "Changelog (${_newConfig.version})\n" + changelog.map { " - " + it.trim() }.joinToString("\n");
+                    _textChangelog.text = context.getString(R.string.changelog_version, _newConfig.version) + "\n" + changelog.map { " - " + it.trim() }.joinToString("\n");
                     _textChangelogResult.text = _textChangelog.text;
                 }
                 else if(changelog.size == 1) {
-                    _textChangelog.text = "Changelog (${_newConfig.version})\n" + changelog[0].trim();
+                    _textChangelog.text = context.getString(R.string.changelog_version, _newConfig.version) + "\n" + changelog[0].trim();
                     _textChangelogResult.text = _textChangelog.text;
                 }
                 else {
@@ -163,7 +163,7 @@ class PluginUpdateDialog : AlertDialog {
             if(plugin != null) {
                 plugin.appSettings.automaticUpdate = true;
                 StatePlugins.instance.savePlugin(_oldConfig.id);
-                UIDialogs.appToast("Automatic update enabled, can be disabled in plugin settings");
+                UIDialogs.appToast(context.getString(R.string.auto_update_enabled_plugin_settings));
             }
             _isUpdating = true;
             update();
@@ -212,14 +212,14 @@ class PluginUpdateDialog : AlertDialog {
         scope?.launch(Dispatchers.IO) {
             try {
                 withContext(Dispatchers.Main) {
-                    _textProgres.setText("Loading current script file...");
+                    _textProgres.setText(context.getString(R.string.loading_current_script));
                 }
                 val client = ManagedHttpClient();
                 client.setTimeout(10000);
                 val script = StatePlugins.instance.getScript(_oldConfig.id) ?: "";
 
                 withContext(Dispatchers.Main) {
-                    _textProgres.setText("Requesting new script file...");
+                    _textProgres.setText(context.getString(R.string.requesting_new_script));
                 }
                 val newScript = client.get(_newConfig.absoluteScriptUrl)?.body?.string();
                 if(newScript.isNullOrEmpty())

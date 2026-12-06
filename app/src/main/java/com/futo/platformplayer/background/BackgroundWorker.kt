@@ -1,5 +1,6 @@
 package com.futo.platformplayer.background
 
+import com.futo.platformplayer.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -57,7 +58,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
                 notificationManager.notify(14, NotificationCompat.Builder(appContext, notificationChannel.id)
                     .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
                     .setContentTitle("Grayjay")
-                    .setContentText("Failed subscriptions update\n${ex.message}")
+                    .setContentText(applicationContext.getString(R.string.failed_subscriptions_update, ex.message ?: ""))
                     .setSilent(true)
                     .setChannelId(notificationChannel.id).build());
             }
@@ -75,7 +76,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
         val notif = NotificationCompat.Builder(appContext, backgroundChannel.id)
             .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
             .setContentTitle("Grayjay")
-            .setContentText("Updating subscriptions...")
+            .setContentText(applicationContext.getString(R.string.updating_subscriptions))
             .setSilent(true)
             .setChannelId(backgroundChannel.id)
             .setProgress(1, 0, true);
@@ -96,7 +97,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
 
                 synchronized(manager) {
                     if (lastNotifUpdate.getNowDiffSeconds() > 1) {
-                        notif.setContentText("Subscriptions (${progress}/${total})");
+                        notif.setContentText(applicationContext.getString(R.string.subscriptions_progress, progress, total));
                         notif.setProgress(total, progress, false);
                         manager.notify(12, notif.build());
                         lastNotifUpdate = OffsetDateTime.now();
@@ -147,7 +148,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
             manager.notify(13, NotificationCompat.Builder(appContext, notificationChannel.id)
                 .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
                 .setContentTitle("Grayjay")
-                .setContentText("${newItems.size} new content from ${newSubChanges.size} creators")
+                .setContentText(applicationContext.getString(R.string.new_content_from_creators, newItems.size, newSubChanges.size))
                 .setSilent(true)
                 .setChannelId(notificationChannel.id).build());*/
     }

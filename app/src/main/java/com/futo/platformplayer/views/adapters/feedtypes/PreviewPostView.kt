@@ -194,7 +194,7 @@ class PreviewPostView : LinearLayout {
                 _layoutImageCount?.visibility = View.GONE;
             } else {
                 _layoutImageCount?.visibility = View.VISIBLE;
-                _textImageCount?.text = "${images.size} Images";
+                _textImageCount?.text = context.getString(R.string.images_count, images.size);
             }
         }
 

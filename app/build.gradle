@@ -9,8 +9,8 @@ plugins {
 }
 
 ext {
-    gitVersionName = grgit.describe()
-    gitVersionCode = gitVersionName != null && gitVersionName.isInteger() ? gitVersionName.toInteger() : 1
+    gitVersionName = "421"
+    gitVersionCode = 421
 }
 
 println("Version Name: $gitVersionName")
@@ -112,6 +112,18 @@ android {
     }
 
     android.applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def abiFilter = output.getFilter(com.android.build.OutputFile.ABI)
+            def abiMap = [
+                'arm64-v8a'  : 'arm64',
+                'armeabi-v7a': 'armv7',
+                'x86_64'     : 'x86_64',
+                'x86'        : 'x86'
+            ]
+            def abiName = abiFilter ? (abiMap[abiFilter] ?: abiFilter) : 'universal'
+            outputFileName = "grayjay-android-kr-${variant.versionName}-${abiName}.apk"
+        }
+
         variant.preBuildProvider.configure {
             doFirst {
                 checkBundledPluginVersions(variant.flavorName)

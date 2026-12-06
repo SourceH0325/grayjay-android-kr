@@ -71,16 +71,16 @@ class SubscriptionBar : LinearLayout {
         _tagsContainer = findViewById(R.id.container_tags);
 
         _subGroupsExplore.onClick.subscribe {
-            UIDialogs.showDialog(context, R.drawable.ic_subscriptions, "Subscription Groups",
+            UIDialogs.showDialog(context, R.drawable.ic_subscriptions, context.getString(R.string.subscription_groups_title),
                 "Subscription groups are an easy way to navigate your subscriptions.\n\nDefine your own subsets, and in the near future share them with others.", null, 0,
-                UIDialogs.Action("Hide Bar", {
+                UIDialogs.Action(context.getString(R.string.hide_bar), {
                     Settings.instance.subscriptions.showSubscriptionGroups = false;
                     Settings.instance.save();
                     reloadGroups();
 
-                    UIDialogs.showDialogOk(context, R.drawable.ic_quiz, "Subscription groups can be re-enabled in settings")
+                    UIDialogs.showDialogOk(context, R.drawable.ic_quiz, context.getString(R.string.subscription_groups_reenable_hint))
                 }),
-                UIDialogs.Action("Create", {
+                UIDialogs.Action(context.getString(R.string.create), {
                     onToggleGroup.emit(SubscriptionGroup.Add()); //Shortcut..
                 }, UIDialogs.ActionStyle.PRIMARY))
         };

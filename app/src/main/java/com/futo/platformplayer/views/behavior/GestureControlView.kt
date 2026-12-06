@@ -807,7 +807,7 @@ class GestureControlView : LinearLayout {
         } catch (e: Throwable) {
             Settings.instance.gestureControls.useSystemBrightness = false
             Settings.instance.save()
-            UIDialogs.toast(context, "useSystemBrightness disabled due to an error")
+            UIDialogs.toast(context, context.getString(R.string.system_brightness_disabled_error))
         }
     }
     fun restoreBrightness() {

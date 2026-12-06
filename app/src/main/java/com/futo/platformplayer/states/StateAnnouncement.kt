@@ -179,7 +179,7 @@ class StateAnnouncement {
                             registerPluginUpdated(newConfig);
                         } else {
                             Logger.e(TAG, "Auto-update for ${newConfig.name} failed during install", ex);
-                            UIDialogs.appToast("Update for ${newConfig.name} failed\n" + ex.message);
+                            UIDialogs.appToast(StateApp.instance.context.getString(R.string.update_for_plugin_failed, newConfig.name, ex.message ?: ""));
                         }
                     });
             } catch(ex: Throwable) {
@@ -420,7 +420,7 @@ class StateAnnouncement {
 
     private fun showPluginChangelog(context: Context, config: SourcePluginConfig) {
         if(config.changelog?.any() != true) {
-            UIDialogs.toast(context, "No changelog available");
+            UIDialogs.toast(context, context.getString(R.string.no_changelog_available));
             return;
         }
         UIDialogs.showChangelogDialog(context, config.version, config.changelog!!.filterKeys { it.toIntOrNull() != null }
@@ -463,7 +463,7 @@ class StateAnnouncement {
                                     registerPluginUpdated(update);
                                 }
                                 else {
-                                    UIDialogs.appToast("Update for ${update.name} failed\n" + ex.message);
+                                    UIDialogs.appToast(StateApp.instance.context.getString(R.string.update_for_plugin_failed, update.name, ex.message ?: ""));
                                 }
                                 StateApp.instance.scopeOrNull?.launch(Dispatchers.Main) {
                                     closeAnnouncement(loadingId);

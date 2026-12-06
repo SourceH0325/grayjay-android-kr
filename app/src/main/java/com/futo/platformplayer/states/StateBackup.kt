@@ -284,18 +284,18 @@ class StateBackup {
             if(activity is Context)
                 StateApp.instance.requestFileCreateAccess(activity, null, "application/zip") {
                     if(it == null) {
-                        UIDialogs.toast("Cancelled");
+                        UIDialogs.toast(StateApp.instance.context.getString(R.string.cancelled));
                         return@requestFileCreateAccess;
                     }
                     StateApp.instance.scopeOrNull?.launch(Dispatchers.IO) {
                         try {
                             val out = activity.contentResolver.openOutputStream(it.uri) ?: throw IllegalStateException("Unable to open ${it.uri}");
                             out.buffered().use { stream -> data.writeZip(stream) };
-                            withContext(Dispatchers.Main) { UIDialogs.toast("Export saved"); }
+                            withContext(Dispatchers.Main) { UIDialogs.toast(StateApp.instance.context.getString(R.string.export_saved)); }
                         }
                         catch(ex: Throwable) {
                             Logger.e(TAG, "Failed to save export", ex);
-                            withContext(Dispatchers.Main) { UIDialogs.toast("Failed to save export: ${ex.message}"); }
+                            withContext(Dispatchers.Main) { UIDialogs.toast(StateApp.instance.context.getString(R.string.failed_to_save_export, ex.message ?: "")); }
                         }
                     }
                 };
@@ -417,7 +417,7 @@ class StateBackup {
                 }
             }
             catch(ex: Throwable) {
-                UIDialogs.showGeneralErrorDialog(context, "Failed to import zip", ex);
+                UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.failed_to_import_zip), ex);
                 return;
             }
             import(context, scope, import);
@@ -447,7 +447,7 @@ class StateBackup {
                             StatePlatform.instance.selectClients(*enabledBefore.toTypedArray());
 
                             withContext(Dispatchers.Main) {
-                                UIDialogs.showDialog(context, R.drawable.ic_update_success_251dp, "Import has finished", null, null,0, UIDialogs.Action("Ok", {}));
+                                UIDialogs.showDialog(context, R.drawable.ic_update_success_251dp, context.getString(R.string.import_has_finished), null, null,0, UIDialogs.Action(context.getString(R.string.ok), {}));
                             }
                         }
                     };
@@ -487,10 +487,10 @@ class StateBackup {
                                             Logger.i(TAG, "Importing store [${store.key}]");
                                             if (store.key == "history") {
                                                 withContext(Dispatchers.Main) {
-                                                    UIDialogs.showDialog(context, R.drawable.ic_move_up, "Import History", "Would you like to import history?", null, 0,
-                                                        UIDialogs.Action("No", {
+                                                    UIDialogs.showDialog(context, R.drawable.ic_move_up, context.getString(R.string.import_history_title), context.getString(R.string.import_history_prompt), null, 0,
+                                                        UIDialogs.Action(context.getString(R.string.no), {
                                                         }, UIDialogs.ActionStyle.NONE),
-                                                        UIDialogs.Action("Yes", {
+                                                        UIDialogs.Action(context.getString(R.string.yes), {
                                                             scope.launch(Dispatchers.IO) {
                                                                 for (historyStr in store.value) {
                                                                     try {
@@ -508,10 +508,10 @@ class StateBackup {
                                                 }
                                             } else if (store.key == "subscription_groups") {
                                                 withContext(Dispatchers.Main) {
-                                                    UIDialogs.showDialog(context, R.drawable.ic_move_up, "Import Subscription Groups", "Would you like to import subscription groups?\nExisting groups with the same id will be overridden!", null, 0,
-                                                        UIDialogs.Action("No", {
+                                                    UIDialogs.showDialog(context, R.drawable.ic_move_up, context.getString(R.string.import_sub_groups_title), context.getString(R.string.import_sub_groups_prompt), null, 0,
+                                                        UIDialogs.Action(context.getString(R.string.no), {
                                                         }, UIDialogs.ActionStyle.NONE),
-                                                        UIDialogs.Action("Yes", {
+                                                        UIDialogs.Action(context.getString(R.string.yes), {
                                                             scope.launch(Dispatchers.IO) {
                                                                 for (groupStr in store.value) {
                                                                     try {
@@ -558,45 +558,45 @@ class StateBackup {
                                 afterPluginInstalls();
                         } catch (ex: Throwable) {
                             Logger.e(TAG, "Import failed", ex);
-                            UIDialogs.showGeneralErrorDialog(context, "Import failed", ex);
+                            UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.import_failed), ex);
                         }
                     }
                 },
-                    UIDialogs.Descriptor(R.drawable.ic_move_up, "Do you want to import data?", "Several dialogs will follow asking individual parts",
+                    UIDialogs.Descriptor(R.drawable.ic_move_up, context.getString(R.string.import_data_prompt), context.getString(R.string.import_data_desc),
                         "Settings: ${export.settings != null}\n" +
                                 "Plugins: ${unknownPlugins.size}\n" +
                                 "Plugin Settings: ${export.pluginSettings.size}\n" +
                                 export.stores.map { "${it.key}: ${it.value.size}" }.joinToString("\n").trim(),
                         1,
-                        UIDialogs.Action("Import", {
+                        UIDialogs.Action(context.getString(R.string.import_action), {
                             doImport = true;
                         }, UIDialogs.ActionStyle.PRIMARY),
-                        UIDialogs.Action("Cancel", { doImport = false })
+                        UIDialogs.Action(context.getString(R.string.cancel), { doImport = false })
                     ),
-                    if (export.settings != null) UIDialogs.Descriptor(R.drawable.ic_settings, "Would you like to import settings", "These are the settings that configure how your app works", null, 0,
-                        UIDialogs.Action("Yes", {
+                    if (export.settings != null) UIDialogs.Descriptor(R.drawable.ic_settings, context.getString(R.string.import_settings_prompt), context.getString(R.string.import_settings_desc), null, 0,
+                        UIDialogs.Action(context.getString(R.string.yes), {
                             doImportSettings = true;
-                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action("No", {})
+                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action(context.getString(R.string.no), {})
                     ).withCondition { doImport } else null,
-                    if (unknownPlugins.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_sources, "Would you like to import plugins?", "Your import contains the following plugins", unknownPlugins.map { it.value }.joinToString("\n"), 1,
-                        UIDialogs.Action("Yes", {
+                    if (unknownPlugins.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_sources, context.getString(R.string.import_plugins_prompt), context.getString(R.string.import_plugins_desc), unknownPlugins.map { it.value }.joinToString("\n"), 1,
+                        UIDialogs.Action(context.getString(R.string.yes), {
                             doImportPlugins = true;
-                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action("No", {})
+                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action(context.getString(R.string.no), {})
                     ).withCondition { doImport } else null,
-                    if (export.pluginSettings.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_sources, "Would you like to import plugin settings?", null, null, 1,
-                        UIDialogs.Action("Yes", {
+                    if (export.pluginSettings.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_sources, context.getString(R.string.import_plugin_settings_prompt), null, null, 1,
+                        UIDialogs.Action(context.getString(R.string.yes), {
                             doImportPluginSettings = true;
-                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action("No", {})
+                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action(context.getString(R.string.no), {})
                     ).withCondition { doImport } else null,
-                    UIDialogs.Descriptor(R.drawable.ic_sources, "Would you like to enable all plugins?", "Enabling all plugins ensures all required plugins are available during import", null, 0,
-                        UIDialogs.Action("Yes", {
+                    UIDialogs.Descriptor(R.drawable.ic_sources, context.getString(R.string.enable_all_plugins_prompt), context.getString(R.string.enable_all_plugins_desc), null, 0,
+                        UIDialogs.Action(context.getString(R.string.yes), {
                             doEnablePlugins = true;
-                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action("No", {})
+                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action(context.getString(R.string.no), {})
                     ).withCondition { doImport },
-                    if (export.stores.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_move_up, "Would you like to import stores", "Stores contain playlists, watch later, subscriptions, etc", null, 0,
-                        UIDialogs.Action("Yes", {
+                    if (export.stores.isNotEmpty()) UIDialogs.Descriptor(R.drawable.ic_move_up, context.getString(R.string.import_stores_prompt), context.getString(R.string.import_stores_desc), null, 0,
+                        UIDialogs.Action(context.getString(R.string.yes), {
                             doImportStores = true;
-                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action("No", {})
+                        }, UIDialogs.ActionStyle.PRIMARY), UIDialogs.Action(context.getString(R.string.no), {})
                     ).withCondition { doImport } else null
                 );
             }

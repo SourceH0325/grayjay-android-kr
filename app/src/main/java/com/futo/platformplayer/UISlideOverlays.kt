@@ -98,9 +98,9 @@ class UISlideOverlays {
         }
 
         fun showQueueOptionsOverlay(context: Context, container: ViewGroup) {
-            UISlideOverlays.showOverlay(container, "Queue options", null, {
+            UISlideOverlays.showOverlay(container, context.getString(R.string.queue_options), null, {
 
-            }, SlideUpMenuItem(context, R.drawable.ic_playlist, "Save as playlist", "", "Creates a new playlist with queue as videos", null, {
+            }, SlideUpMenuItem(context, R.drawable.ic_playlist, context.getString(R.string.save_as_playlist), "", context.getString(R.string.save_as_playlist_desc), null, {
                 val nameInput = SlideUpMenuTextInput(container.context, container.context.getString(R.string.name));
                 val addPlaylistOverlay = SlideUpMenuOverlay(container.context, container, container.context.getString(R.string.create_new_playlist), container.context.getString(R.string.ok), false, nameInput);
 
@@ -114,7 +114,7 @@ class UISlideOverlays {
                     nameInput.deactivate();
                     nameInput.clear();
                     StatePlayer.instance.saveQueueAsPlaylist(text);
-                    UIDialogs.appToast("Playlist [${text}] created");
+                    UIDialogs.appToast(context.getString(R.string.playlist_created, text));
                 };
 
                 addPlaylistOverlay.onCancel.subscribe {
@@ -297,7 +297,7 @@ class UISlideOverlays {
                         SlideUpMenuGroup(container.context, "Actions",
                             "Various things you can do with this subscription",
                             -1, listOf())
-                        SlideUpMenuItem(container.context, R.drawable.ic_list, "Add to Group", "", "btnAddToGroup", {
+                        SlideUpMenuItem(container.context, R.drawable.ic_list, container.context.getString(R.string.add_to_group), "", "btnAddToGroup", {
                             showCreateSubscriptionGroup(container, subscription.channel);
                         }, false)*/
                             ).filterNotNull()
@@ -332,12 +332,12 @@ class UISlideOverlays {
                                         UIDialogs.showDialog(
                                             mainContext,
                                             R.drawable.ic_settings,
-                                            "Background Updating Required",
-                                            "You need to set a Background Updating interval for notifications",
+                                            mainContext.getString(R.string.background_updating_required),
+                                            mainContext.getString(R.string.background_updating_required_desc),
                                             null,
                                             0,
-                                            UIDialogs.Action("Cancel", {}),
-                                            UIDialogs.Action("Configure", {
+                                            UIDialogs.Action(mainContext.getString(R.string.cancel), {}),
+                                            UIDialogs.Action(mainContext.getString(R.string.configure), {
                                                 StateApp.instance.activity?.let {
                                                     it.navigate(it.getFragment<SettingsFragment>(), mainContext.getString(R.string.background_update))
                                                 }
@@ -536,11 +536,11 @@ class UISlideOverlays {
                             withContext(Dispatchers.Main) {
                                 if (source is IHLSManifestSource) {
                                     StateDownloads.instance.download(video, HLSVariantVideoUrlSource("variant", 0, 0, "application/vnd.apple.mpegurl", "", null, 0, false, resolvedPlaylistUrl), null, null, videoModifier = modifier)
-                                    UIDialogs.toast(container.context, "Variant video HLS playlist download started")
+                                    UIDialogs.toast(container.context, container.context.getString(R.string.hls_video_download_started))
                                     slideUpMenuOverlay.hide()
                                 } else if (source is IHLSManifestAudioSource) {
                                     StateDownloads.instance.download(video, null, HLSVariantAudioUrlSource("variant", 0, "application/vnd.apple.mpegurl", "", "", null, false, false, resolvedPlaylistUrl), null, audioModifier = modifier)
-                                    UIDialogs.toast(container.context, "Variant audio HLS playlist download started")
+                                    UIDialogs.toast(container.context, container.context.getString(R.string.hls_audio_download_started))
                                     slideUpMenuOverlay.hide()
                                 } else {
                                     throw NotImplementedError()
@@ -555,7 +555,7 @@ class UISlideOverlays {
                 } catch (e: Throwable) {
                     Logger.e(TAG, "Failed to load HLS variants", e)
                     withContext(Dispatchers.Main) {
-                        UIDialogs.toast(container.context, "Failed to load HLS variants: ${e.message}")
+                        UIDialogs.toast(container.context, container.context.getString(R.string.failed_to_load_hls_variants, e.message ?: ""))
                         slideUpMenuOverlay.hide()
                     }
                 }
@@ -952,8 +952,7 @@ class UISlideOverlays {
                         }
                     }
                     if(!Settings.instance.downloads.shouldDownload()) {
-                        UIDialogs.appToast("Download will start when you're back on wifi.\n" +
-                                "(You can change this in settings)", true);
+                        UIDialogs.appToast(container.context.getString(R.string.download_will_start_on_wifi), true);
                     }
                 }
             };
@@ -1249,7 +1248,7 @@ class UISlideOverlays {
                         tag = "hide_creator",
                         call = {
                             StateMeta.instance.addHiddenCreator(video.author.url);
-                            UIDialogs.toast(container.context, "[${video.author.name}] hidden, you may need to reload home");
+                            UIDialogs.toast(container.context, container.context.getString(R.string.author_hidden_reload_home, video.author.name));
                         }))
                         + actions).filterNotNull()
             ));
@@ -1365,7 +1364,7 @@ class UISlideOverlays {
                         tag = "watch later",
                         call = {
                             if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true))
-                                UIDialogs.appToast("Added to watch later", false);
+                                UIDialogs.appToast(container.context.getString(R.string.added_to_watch_later), false);
                             else
                                 UIDialogs.toast(container.context.getString(R.string.already_in_watch_later))
                         }),

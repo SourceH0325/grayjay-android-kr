@@ -176,7 +176,7 @@ class ImportSubscriptionsFragment : MainFragment() {
                 it.onImport.subscribe(this) {
                     val subscriptionsToImport = _items.filter { i -> i.selected }.toList();
                     UIDialogs.showDialogProgress(context) {
-                        it.setText("Importing subscriptions..");
+                        it.setText(context.getString(R.string.importing_subscriptions));
                         _fragment.lifecycleScope.launch(Dispatchers.IO) {
                             for ((i, subscriptionToImport) in subscriptionsToImport.withIndex()) {
                                 StateSubscriptions.instance.addSubscription(subscriptionToImport.channel);
@@ -218,7 +218,7 @@ class ImportSubscriptionsFragment : MainFragment() {
                 if(_currentLoadIndex >= SLOWDOWN_COUNT) {
                     if(_currentLoadIndex % 10 == 0) {
                         val estTime = (SLOWDOWN_MS * (_links.size - _currentLoadIndex)) / 1000;
-                        UIDialogs.toast(context, "Import slowed down to prevent rate limit (Estimate ${estTime.toInt().toHumanTimeIndicator()})");
+                        UIDialogs.toast(context, context.getString(R.string.import_slowed_down_rate_limit, estTime.toInt().toHumanTimeIndicator()));
                     }
                     _fragment.lifecycleScope.launch(Dispatchers.Default) {
                         delay(SLOWDOWN_MS);

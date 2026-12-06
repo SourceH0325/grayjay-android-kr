@@ -379,7 +379,7 @@ class StatePlugins {
                 withContext(Dispatchers.Main) {
                     UIDialogs.showDialog(context, R.drawable.ic_error,
                         "Invalid Config Format", null, null,
-                        0, UIDialogs.Action("Ok", {
+                        0, UIDialogs.Action(context.getString(R.string.ok), {
                             finish();
                             handler?.invoke(false);
                         }, UIDialogs.ActionStyle.PRIMARY));
@@ -389,7 +389,7 @@ class StatePlugins {
             catch(ex: Exception) {
                 Logger.e(TAG, "Failed fetch config", ex);
                 withContext(Dispatchers.Main) {
-                    UIDialogs.showGeneralErrorDialog(context, "Failed to install plugin\n(${sourceUrl})", ex, "Ok") {
+                    UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.failed_to_install_plugin, sourceUrl), ex, context.getString(R.string.ok)) {
                         handler?.invoke(false);
                     };
                 };
@@ -409,7 +409,7 @@ class StatePlugins {
             } catch (ex: Exception) {
                 Logger.e(TAG, "Failed fetch script", ex);
                 withContext(Dispatchers.Main) {
-                    UIDialogs.showGeneralErrorDialog(context, "Failed to fetch script", ex);
+                    UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.failed_to_fetch_script), ex);
                 };
                 return@launch;
             }
@@ -435,13 +435,13 @@ class StatePlugins {
 
         fun doInstall(reinstall: Boolean) {
             UIDialogs.showDialogProgress(context) {
-                it.setText("Downloading script...");
+                it.setText(context.getString(R.string.downloading_script));
                 it.setProgress(0f);
 
                 scope.launch(Dispatchers.IO) {
                     try {
                         withContext(Dispatchers.Main) {
-                            it.setText("Validating script...");
+                            it.setText(context.getString(R.string.validating_script));
                             it.setProgress(0.25);
                         }
 
@@ -450,7 +450,7 @@ class StatePlugins {
                         plugin.validate();
 
                         withContext(Dispatchers.Main) {
-                            it.setText("Downloading Icon...");
+                            it.setText(context.getString(R.string.downloading_icon));
                             it.setProgress(0.5);
                         }
 
@@ -463,7 +463,7 @@ class StatePlugins {
                         }
 
                         withContext(Dispatchers.Main) {
-                            it.setText("Saving plugin...");
+                            it.setText(context.getString(R.string.saving_plugin));
                             it.setProgress(0.75);
                         }
 
@@ -472,17 +472,17 @@ class StatePlugins {
                             throw installEx;
 
                         withContext(Dispatchers.Main) {
-                            it.setText("Reloading available plugins...");
+                            it.setText(context.getString(R.string.reloading_plugins));
                             it.setProgress(0.9);
                         }
                         StatePlatform.instance.updateAvailableClients(context);
 
                         withContext(Dispatchers.Main) {
-                            it.setText("Plugin created!");
+                            it.setText(context.getString(R.string.plugin_created));
                             it.setProgress(1.0);
                             it.dismiss();
 
-                            UIDialogs.toast(context, "Plugin ${config.name} installed");
+                            UIDialogs.toast(context, context.getString(R.string.plugin_installed, config.name));
                             handler?.invoke(true);
                         }
                     } catch (ex: Exception) {
@@ -509,8 +509,8 @@ class StatePlugins {
                             "${installed.name}\n[${config.id}]\n\n" +
                             "Would you like to reinstall it?", null, null,
                     1,
-                    UIDialogs.Action("Reinstall", { doInstall(true) }, UIDialogs.ActionStyle.DANGEROUS_TEXT),
-                    UIDialogs.Action("Cancel", { handler?.invoke(false); }, UIDialogs.ActionStyle.DANGEROUS)
+                    UIDialogs.Action(context.getString(R.string.reinstall), { doInstall(true) }, UIDialogs.ActionStyle.DANGEROUS_TEXT),
+                    UIDialogs.Action(context.getString(R.string.cancel), { handler?.invoke(false); }, UIDialogs.ActionStyle.DANGEROUS)
                 );
             else
                 doInstall(false);
@@ -522,8 +522,8 @@ class StatePlugins {
                         "Are you sure you want to install it", null,
                     warnings.map { "${it.first}:\n${it.second}\n" }.joinToString("\n"),
                 1,
-                UIDialogs.Action("Install Anyway", { verifyCanInstall() }, UIDialogs.ActionStyle.DANGEROUS_TEXT),
-                UIDialogs.Action("Cancel", { }, UIDialogs.ActionStyle.DANGEROUS));
+                UIDialogs.Action(context.getString(R.string.install_anyway), { verifyCanInstall() }, UIDialogs.ActionStyle.DANGEROUS_TEXT),
+                UIDialogs.Action(context.getString(R.string.cancel), { }, UIDialogs.ActionStyle.DANGEROUS));
         }
         else verifyCanInstall();
     }
@@ -706,7 +706,7 @@ class StatePlugins {
         _plugins.save(descriptor);
 
         if(auth != null)
-            UIDialogs.appToast("Plugin ${descriptor?.config?.name} logged in");
+            UIDialogs.appToast(StateApp.instance.context.getString(R.string.plugin_logged_in, descriptor?.config?.name ?: ""));
     }
 
     internal fun saveRefreshedAuth(descriptor: SourcePluginDescriptor) {

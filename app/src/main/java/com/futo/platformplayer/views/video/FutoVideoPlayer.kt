@@ -551,7 +551,7 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
         } else if (!_promptedForPermissions) {
             Log.i(TAG, "setSystemBrightness prompt $brightness")
             _promptedForPermissions = true
-            UIDialogs.showConfirmationDialog(context, "System brightness controls require explicit permission", action = {
+            UIDialogs.showConfirmationDialog(context, context.getString(R.string.system_brightness_permission_required), action = {
                 openAndroidPermissionsMenu()
             })
         } else {

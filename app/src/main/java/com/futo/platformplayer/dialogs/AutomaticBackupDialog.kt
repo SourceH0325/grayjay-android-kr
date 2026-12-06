@@ -58,7 +58,7 @@ class AutomaticBackupDialog(context: Context) : AlertDialog(context) {
 
             val activity = StateApp.instance.activity as? Activity
             if (activity == null) {
-                UIDialogs.toast(context, "No activity available")
+                UIDialogs.toast(context, context.getString(R.string.no_activity_available))
                 return@setOnClickListener
             }
 
@@ -69,12 +69,12 @@ class AutomaticBackupDialog(context: Context) : AlertDialog(context) {
             Settings.instance.backup.didAskAutoBackup = true
             Settings.instance.save()
 
-            UIDialogs.toast(context, "AutoBackup enabled")
+            UIDialogs.toast(context, context.getString(R.string.autobackup_enabled))
             try {
                 StateBackup.startAutomaticBackup(true)
             } catch (ex: Throwable) {
                 Logger.e(TAG, "Forced automatic backup failed", ex)
-                UIDialogs.toast(context, "Automatic backup failed due to:\n" + ex.message)
+                UIDialogs.toast(context, context.getString(R.string.automatic_backup_failed, ex.message ?: ""))
             }
 
             Settings.instance.backup.autoBackupEnabled = true
@@ -89,7 +89,7 @@ class AutomaticBackupDialog(context: Context) : AlertDialog(context) {
                 StateBackup.startAutomaticBackup(true)
             } catch (ex: Throwable) {
                 Logger.e(TAG, "Forced automatic backup failed", ex)
-                UIDialogs.toast(context, "Automatic backup failed due to:\n" + ex.message)
+                UIDialogs.toast(context, context.getString(R.string.automatic_backup_failed, ex.message ?: ""))
             }
         }
 

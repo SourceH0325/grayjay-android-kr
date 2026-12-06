@@ -147,7 +147,7 @@ class AddSourceActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     UIDialogs.showDialog(this@AddSourceActivity, R.drawable.ic_error,
                         getString(R.string.invalid_config_format), null, null,
-                        0, UIDialogs.Action("Ok", { finish() }, UIDialogs.ActionStyle.PRIMARY));
+                        0, UIDialogs.Action(getString(R.string.ok), { finish() }, UIDialogs.ActionStyle.PRIMARY));
                 };
                 return@launch;
             } catch(ex: Exception) {

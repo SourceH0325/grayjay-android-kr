@@ -67,7 +67,7 @@ class CastingAddDialog(context: Context?) : AlertDialog(context) {
                 1 -> CastProtocolType.CHROMECAST
                 2 -> CastProtocolType.AIRPLAY
                 else -> {
-                    _textError.text = "Device type is invalid expected values like FastCast or ChromeCast.";
+                    _textError.text = context.getString(R.string.casting_invalid_device_type);
                     _textError.visibility = View.VISIBLE;
                     return@setOnClickListener;
                 }
@@ -75,28 +75,28 @@ class CastingAddDialog(context: Context?) : AlertDialog(context) {
 
             val name = _editName.text.toString().trim();
             if (name.isNullOrBlank()) {
-                _textError.text = "Name can not be empty.";
+                _textError.text = context.getString(R.string.casting_name_empty);
                 _textError.visibility = View.VISIBLE;
                 return@setOnClickListener;
             }
 
             val ip = _editIP.text.toString().trim();
             if (ip.isNullOrBlank()) {
-                _textError.text = "IP can not be empty.";
+                _textError.text = context.getString(R.string.casting_ip_empty);
                 _textError.visibility = View.VISIBLE;
                 return@setOnClickListener;
             }
 
             val address = ip.toInetAddress();
             if (address == null) {
-                _textError.text = "IP address is invalid, expected an IPv4 or IPv6 address.";
+                _textError.text = context.getString(R.string.casting_ip_invalid);
                 _textError.visibility = View.VISIBLE;
                 return@setOnClickListener;
             }
 
             val port: UShort? = _editPort.text.toString().trim().toUShortOrNull();
             if (port == null) {
-                _textError.text = "Port number is invalid, expected a number between 0 and 65535.";
+                _textError.text = context.getString(R.string.casting_port_invalid);
                 _textError.visibility = View.VISIBLE;
                 return@setOnClickListener;
             }

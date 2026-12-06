@@ -74,9 +74,9 @@ class ChapterViewHolder : ViewHolder {
         else {
             _textMeta.isVisible = true;
             when(chapter.type) {
-                ChapterType.SKIP -> _textMeta.text = "(Skip)";
-                ChapterType.SKIPPABLE -> _textMeta.text = "(Manual Skip)"
-                ChapterType.SKIPONCE -> _textMeta.text = "(Skip Once)"
+                ChapterType.SKIP -> _textMeta.text = itemView.context.getString(R.string.chapter_skip_tag);
+                ChapterType.SKIPPABLE -> _textMeta.text = itemView.context.getString(R.string.chapter_manual_skip_tag)
+                ChapterType.SKIPONCE -> _textMeta.text = itemView.context.getString(R.string.chapter_skip_once_tag)
                 else -> _textMeta.isVisible = false;
             };
         }

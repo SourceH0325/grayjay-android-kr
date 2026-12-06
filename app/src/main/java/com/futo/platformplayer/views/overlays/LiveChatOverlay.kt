@@ -459,11 +459,11 @@ class LiveChatOverlay : LinearLayout {
 
             if(raid?.isOutgoing ?: false) {
                 _overlayRaid_ButtonGo.visibility = View.VISIBLE
-                _overlayRaid_Message.text = "Viewers are raiding";
+                _overlayRaid_Message.text = context.getString(R.string.viewers_are_raiding);
             }
             else {
                 _overlayRaid_ButtonGo.visibility = View.GONE;
-                _overlayRaid_Message.text = "Raid incoming from";
+                _overlayRaid_Message.text = context.getString(R.string.raid_incoming_from);
             }
         }
     }

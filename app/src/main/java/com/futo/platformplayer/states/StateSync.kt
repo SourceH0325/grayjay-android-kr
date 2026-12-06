@@ -177,7 +177,7 @@ class StateSync {
 
     fun confirmStarted(context: Context, onStarted: () -> Unit, onNotStarted: () -> Unit) {
         if (syncService == null) {
-            UIDialogs.showConfirmationDialog(context, "Sync has not been enabled yet, would you like to enable sync?", {
+            UIDialogs.showConfirmationDialog(context, context.getString(R.string.sync_not_enabled_prompt), {
                 Settings.instance.synchronization.enabled = true
                 start(context)
                 Settings.instance.save()

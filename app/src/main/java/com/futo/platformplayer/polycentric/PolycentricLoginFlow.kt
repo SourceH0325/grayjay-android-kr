@@ -22,7 +22,7 @@ object PolycentricLoginFlow {
 
     fun requireLogin(context: Context, text: String, action: () -> Unit) {
         if (!StatePolycentric.instance.enabled) {
-            UIDialogs.toast(context, "Harbor is disabled")
+            UIDialogs.toast(context, context.getString(R.string.harbor_is_disabled))
             return
         }
 
@@ -52,7 +52,7 @@ object PolycentricLoginFlow {
             } catch (e: Throwable) {
                 Logger.w(TAG, "Failed to await polycentric readiness.", e);
                 withContext(Dispatchers.Main) {
-                    UIDialogs.toast(context.applicationContext, "Failed to initialize Harbor: ${e.message}");
+                    UIDialogs.toast(context.applicationContext, context.getString(R.string.failed_to_initialize_harbor, e.message ?: ""));
                 }
             }
         }
@@ -67,8 +67,8 @@ object PolycentricLoginFlow {
         UIDialogs.showDialog(context, R.drawable.ic_login,
             text, null, null,
             1,
-            UIDialogs.Action("Cancel", { }, UIDialogs.ActionStyle.ACCENT),
-            UIDialogs.Action("OK", {
+            UIDialogs.Action(context.getString(R.string.cancel), { }, UIDialogs.ActionStyle.ACCENT),
+            UIDialogs.Action(context.getString(R.string.ok), {
                 context.startActivity(Intent(context, PolycentricHomeActivity::class.java));
             }, UIDialogs.ActionStyle.PRIMARY)
         );

@@ -131,7 +131,7 @@ class AutomaticRestoreDialog(context: Context, private val scope: CoroutineScope
                 withContext(Dispatchers.Main) {
                     if (!isShowing) return@withContext
                     setBusy(false)
-                    UIDialogs.showGeneralErrorDialog(context, "Restore failed", ex)
+                    UIDialogs.showGeneralErrorDialog(context, context.getString(R.string.restore_failed), ex)
                 }
             }
         }

@@ -58,7 +58,7 @@ class ImportOptionsDialog: AlertDialog {
                     }
                     catch(ex: Throwable) {
                         withContext(Dispatchers.Main) {
-                            UIDialogs.toast("Failed to import, invalid format?\n" + ex.message);
+                            UIDialogs.toast(context.getString(R.string.failed_to_import_invalid_format, ex.message ?: ""));
                         }
                     }
                 }
@@ -89,7 +89,7 @@ class ImportOptionsDialog: AlertDialog {
                             StateBackup.importTxt(_context, txt);
                         }
                         catch(ex: Throwable) {
-                            UIDialogs.toast("Failed to import, invalid format?\n" + ex.message);
+                            UIDialogs.toast(context.getString(R.string.failed_to_import_invalid_format, ex.message ?: ""));
                         }
                     }
                 }
@@ -106,7 +106,7 @@ class ImportOptionsDialog: AlertDialog {
                             StateBackup.importNewPipeSubs(_context, json);
                         }
                         catch(ex: Throwable) {
-                            UIDialogs.toast("Failed to import, invalid format?\n" + ex.message);
+                            UIDialogs.toast(context.getString(R.string.failed_to_import_invalid_format, ex.message ?: ""));
                         }
                     }
                 }
@@ -124,16 +124,16 @@ class ImportOptionsDialog: AlertDialog {
     private fun promptPasswordAndImport(zipBytes: ByteArray) {
         val input = EditText(_context);
         input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD;
-        input.hint = "Password";
+        input.hint = context.getString(R.string.password_hint);
 
         AlertDialog.Builder(_context)
-            .setTitle("Backup password")
-            .setMessage("This backup is encrypted. Enter the password to restore it.")
+            .setTitle(context.getString(R.string.backup_password_title))
+            .setMessage(context.getString(R.string.backup_password_message))
             .setView(input)
-            .setPositiveButton("Restore") { _, _ ->
+            .setPositiveButton(context.getString(R.string.restore)) { _, _ ->
                 importEzip(zipBytes, input.text?.toString() ?: "");
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(context.getString(R.string.cancel), null)
             .show();
     }
 
@@ -144,7 +144,7 @@ class ImportOptionsDialog: AlertDialog {
             }
             catch(ex: Throwable) {
                 withContext(Dispatchers.Main) {
-                    UIDialogs.toast("Failed to import, invalid format or wrong password?\n" + ex.message);
+                    UIDialogs.toast(context.getString(R.string.failed_to_import_wrong_password, ex.message ?: ""));
                 }
             }
         }

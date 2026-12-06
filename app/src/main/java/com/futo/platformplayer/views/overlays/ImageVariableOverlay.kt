@@ -97,7 +97,7 @@ class ImageVariableOverlay: ConstraintLayout {
             creatorView.itemView.setPadding(0, dp6, 0, dp6);
             creatorView.onClick.subscribe {
                 if(it.channel.thumbnail == null) {
-                    UIDialogs.toast(context, "No thumbnail found");
+                    UIDialogs.toast(context, context.getString(R.string.no_thumbnail_found));
                     return@subscribe;
                 }
                 val channelUrl = it.channel.url;
@@ -138,7 +138,7 @@ class ImageVariableOverlay: ConstraintLayout {
                                     }
                                     catch(ex: Throwable) {
                                         Logger.e("ImageVariableOverlay", "Failed to import image", ex);
-                                        UIDialogs.toast(context, "Failed to import image: ${ex.message}");
+                                        UIDialogs.toast(context, context.getString(R.string.failed_to_import_image, ex.message ?: ""));
                                     }
                                 }
                             }

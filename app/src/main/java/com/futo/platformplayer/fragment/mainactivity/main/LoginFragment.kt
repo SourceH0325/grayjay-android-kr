@@ -73,7 +73,7 @@ class LoginFragment : MainFragment() {
             _textUrl = findViewById(R.id.text_url);
             _buttonClose = findViewById(R.id.button_close);
             _buttonClose.setOnClickListener {
-                UIDialogs.toast("Login cancelled", false);
+                UIDialogs.toast(context.getString(R.string.login_cancelled), false);
                 fragment.close(true);
             }
 
@@ -133,7 +133,7 @@ class LoginFragment : MainFragment() {
                             if(warning.once == true)
                                 loginWarnings.remove(warning);
                             UIDialogs.showDialog(context, R.drawable.ic_warning_yellow, warning.text ?: "", warning.details ?: "", null, 0,
-                                UIDialogs.Action("Understood", {
+                                UIDialogs.Action(context.getString(R.string.understood), {
                                 }, UIDialogs.ActionStyle.PRIMARY));
                         }
                     }

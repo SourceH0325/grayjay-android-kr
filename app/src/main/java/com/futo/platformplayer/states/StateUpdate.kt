@@ -3,6 +3,7 @@ package com.futo.platformplayer.states
 import android.content.Context
 import android.os.Build
 import com.futo.platformplayer.BuildConfig
+import com.futo.platformplayer.R
 import com.futo.platformplayer.UIDialogs
 import com.futo.platformplayer.api.http.ManagedHttpClient
 import com.futo.platformplayer.constructs.Event0
@@ -137,14 +138,14 @@ class StateUpdate {
                         try {
                             UIDialogs.showUpdateAvailableDialog(context, latestVersion, hideExceptionButtons);
                         } catch (e: Throwable) {
-                            UIDialogs.toast(context, "Failed to show update dialog");
+                            UIDialogs.toast(context, context.getString(R.string.failed_to_show_update_dialog));
                             Logger.w(TAG, "Error occurred in update dialog.");
                         }
                     }
                 } else {
                     if (showUpToDateToast) {
                         withContext(Dispatchers.Main) {
-                            UIDialogs.toast(context, "Already on latest version");
+                            UIDialogs.toast(context, context.getString(R.string.already_on_latest_version));
                         }
                     }
                 }
@@ -152,14 +153,14 @@ class StateUpdate {
                 Logger.w(TAG, "Failed to retrieve version from version URL.");
 
                 withContext(Dispatchers.Main) {
-                    UIDialogs.toast(context, "Failed to retrieve version");
+                    UIDialogs.toast(context, context.getString(R.string.failed_to_retrieve_version));
                 }
             }
         } catch (e: Throwable) {
             Logger.w(TAG, "Failed to check for updates.", e);
             android.util.Log.e(TAG, "Failed to check for updates.", e);
             withContext(Dispatchers.Main) {
-                UIDialogs.toast(context, "Failed to check for updates\n" + e.message);
+                UIDialogs.toast(context, context.getString(R.string.failed_to_check_updates, e.message ?: ""));
             }
         }
     }

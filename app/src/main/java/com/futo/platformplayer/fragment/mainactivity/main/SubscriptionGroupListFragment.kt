@@ -58,9 +58,9 @@ class SubscriptionGroupListFragment : MainFragment() {
             };
             it.onDelete.subscribe { group ->
                 context?.let { context ->
-                    UIDialogs.showDialog(context, R.drawable.ic_trash, "Delete Group", "Are you sure you want to this group?\n[${group.name}]?", null, 0,
-                        UIDialogs.Action("Cancel", {}),
-                        UIDialogs.Action("Delete", {
+                    UIDialogs.showDialog(context, R.drawable.ic_trash, context.getString(R.string.delete_group), context.getString(R.string.delete_group_confirm, group.name), null, 0,
+                        UIDialogs.Action(context.getString(R.string.cancel), {}),
+                        UIDialogs.Action(context.getString(R.string.delete), {
                             StateSubscriptionGroups.instance.deleteSubscriptionGroup(group.id, true);
 
                             val loc = _subs.indexOf(group);

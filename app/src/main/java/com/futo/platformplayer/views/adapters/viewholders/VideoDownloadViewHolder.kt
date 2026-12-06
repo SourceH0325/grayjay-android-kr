@@ -55,7 +55,7 @@ class VideoDownloadViewHolder(_viewGroup: ViewGroup) : AnyAdapter.AnyViewHolder<
             if (StateApp.instance.getExternalDownloadDirectory(_view.context) == null) {
                 StateApp.instance.changeExternalDownloadDirectory(_view.context as MainActivity) {
                     if (it == null) {
-                        UIDialogs.toast(_view.context, "Download directory must be set to export.");
+                        UIDialogs.toast(_view.context, _view.context.getString(R.string.download_dir_must_be_set_export));
                         return@changeExternalDownloadDirectory;
                     }
 

@@ -156,7 +156,7 @@ class CommentsList : ConstraintLayout {
     }
 
     private fun onDelete(comment: IPlatformComment) {
-        UIDialogs.showConfirmationDialog(context, "Are you sure you want to delete this comment?", {
+        UIDialogs.showConfirmationDialog(context, context.getString(R.string.delete_comment_confirm), {
             if (comment !is PolycentricPlatformComment) {
                 return@showConfirmationDialog
             }

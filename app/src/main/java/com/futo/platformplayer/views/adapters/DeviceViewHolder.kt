@@ -60,7 +60,7 @@ class DeviceViewHolder : ViewHolder {
                         onConnect.emit(dev)
                     } else {
                         view.context?.let {
-                            UIDialogs.toast(it, "Device not ready, may be offline")
+                            UIDialogs.toast(it, it.getString(R.string.device_not_ready_offline))
                         }
                     }
                 } catch (e: Throwable) {
