@@ -162,6 +162,7 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
     val onSourceEnded = Event0();
     val onPrevious = Event0();
     val onNext = Event0();
+    val onMoreVideosClicked = Event0();
 
     val onChapterChanged = Event2<IChapter?, Boolean>();
 
@@ -243,6 +244,7 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
         _buttonNext.setOnClickListener { onNext.emit() };
         _buttonPrevious_fullscreen.setOnClickListener { onPrevious.emit() };
         _buttonNext_fullscreen.setOnClickListener { onNext.emit() };
+        _videoControls_fullscreen.findViewById<View>(R.id.button_more_videos)?.setOnClickListener { onMoreVideosClicked.emit() };
         _control_play.setOnClickListener {
             exoPlayer?.player?.let {
                 if (it.contentPosition >= it.duration) {
@@ -293,12 +295,15 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
 
         _title_fullscreen = _videoControls_fullscreen.findViewById(R.id.text_title);
         _author_fullscreen = _videoControls_fullscreen.findViewById(R.id.text_author);
+        _title_fullscreen.setOnClickListener { onMoreVideosClicked.emit() };
+        _author_fullscreen.setOnClickListener { onMoreVideosClicked.emit() };
 
         background = findViewById(R.id.layout_controls_background);
         _layoutControls = findViewById(R.id.layout_controls);
         gestureControl = findViewById(R.id.gesture_control);
 
         gestureControl.setupTouchArea(_layoutControls, background);
+        gestureControl.onSwipeUpMoreVideos.subscribe { onMoreVideosClicked.emit() };
         gestureControl.onSpeedHoldStart.subscribe {
             exoPlayer?.player?.let { player ->
                 _speedHoldWasPlaying = player.isPlaying
@@ -566,13 +571,16 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
         context.startActivity(intent)
     }
 
+    var hasExternalPrev: Boolean = false
+    var hasExternalNext: Boolean = false
+
     fun updateNextPrevious() {
-        val vidPrev = StatePlayer.instance.getPrevQueueItem(true);
-        val vidNext = StatePlayer.instance.getNextQueueItem(true);
-        _buttonNext.visibility = if (vidNext != null) View.VISIBLE else View.GONE
-        _buttonNext_fullscreen.visibility = if (vidNext != null) View.VISIBLE else View.GONE
-        _buttonPrevious.visibility = if (vidPrev != null) View.VISIBLE else View.GONE
-        _buttonPrevious_fullscreen.visibility = if (vidPrev != null) View.VISIBLE else View.GONE
+        val hasPrev = StatePlayer.instance.getPrevQueueItem(true) != null || hasExternalPrev
+        val hasNext = StatePlayer.instance.getNextQueueItem(true) != null || hasExternalNext
+        _buttonNext.visibility = if (hasNext) View.VISIBLE else View.GONE
+        _buttonNext_fullscreen.visibility = if (hasNext) View.VISIBLE else View.GONE
+        _buttonPrevious.visibility = if (hasPrev) View.VISIBLE else View.GONE
+        _buttonPrevious_fullscreen.visibility = if (hasPrev) View.VISIBLE else View.GONE
     }
 
     private val _currentChapterUpdateInterval: Long = 1000L / Settings.instance.playback.getChapterUpdateFrames();

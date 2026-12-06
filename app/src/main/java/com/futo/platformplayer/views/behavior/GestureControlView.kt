@@ -111,6 +111,7 @@ class GestureControlView : LinearLayout {
 
     val onSeek = Event1<Long>();
     val onBrightnessAdjusted = Event1<Float>();
+    val onSwipeUpMoreVideos = Event0();
     val onPan = Event2<Float, Float>();
     val onZoom = Event1<Float>();
     val onSoundAdjusted = Event1<Float>();
@@ -183,7 +184,18 @@ class GestureControlView : LinearLayout {
             override fun onDown(p0: MotionEvent): Boolean { return false; }
             override fun onShowPress(p0: MotionEvent) = Unit;
             override fun onSingleTapUp(p0: MotionEvent): Boolean { return false; }
-            override fun onFling(p0: MotionEvent?, p1: MotionEvent, p2: Float, p3: Float): Boolean { return false; }
+            override fun onFling(p0: MotionEvent?, p1: MotionEvent, p2: Float, p3: Float): Boolean {
+                if (_isFullScreen && !_isControlsLocked && !_adjustingBrightness && !_adjustingSound && !_isPanning && p0 != null && p1.pointerCount == 1) {
+                    val dy = p0.y - p1.y
+                    val dx = Math.abs(p0.x - p1.x)
+                    if (dy > 40f * resources.displayMetrics.density && dy > dx * 1.2f && p0.y > height * 0.45f) {
+                        stopAllGestures()
+                        onSwipeUpMoreVideos.emit()
+                        return true
+                    }
+                }
+                return false
+            }
             override fun onScroll(p0: MotionEvent?, p1: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
                 if(p0 == null)
                     return false;
@@ -218,7 +230,9 @@ class GestureControlView : LinearLayout {
                                 startAdjustingSound();
                             } else if (Settings.instance.gestureControls.toggleFullscreen && fullScreenGestureEnabled && rx in 0.3..0.7) {
                                 if (_isFullScreen) {
-                                    startAdjustingFullscreenDown();
+                                    if (distanceY < 0) {
+                                        startAdjustingFullscreenDown();
+                                    }
                                 } else {
                                     startAdjustingFullscreenUp();
                                 }

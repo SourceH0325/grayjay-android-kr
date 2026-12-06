@@ -111,6 +111,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
         private var currentButtonDefinitions: List<ButtonDefinition>? = null;
 
         private var moreColumns = 3;
+        private var _currentTotalWidthDp = 0f;
 
         constructor(fragment: MenuBottomBarFragment, inflater: LayoutInflater) : super(inflater.context) {
             _fragment = fragment;
@@ -182,10 +183,15 @@ class MenuBottomBarFragment : MainActivityFragment() {
             _layoutBottomBarButtons = findViewById(R.id.bottom_bar_buttons);
 
             val totalWidthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density;
+            _currentTotalWidthDp = totalWidthDp;
             val columns = MenuButtonItemViewHolder.getAutoSizeColumns(totalWidthDp);
             _layoutMoreButtonsAdapter = _layoutMoreButtons.asAny<MenuButtonItem, MenuButtonItemViewHolder>(_layoutMoreButtonItems,
                 RecyclerView.VERTICAL, false, { button ->
-                button.setAutoSize(totalWidthDp);
+                button.widthDpProvider = {
+                    if (_currentTotalWidthDp > 0f) _currentTotalWidthDp
+                    else resources.displayMetrics.widthPixels / resources.displayMetrics.density
+                }
+                button.setAutoSize(_currentTotalWidthDp);
                 button.parentFragment = this@MenuBottomBarView._fragment;
                 button.onClick.subscribe {
                     setMoreVisible(false);
@@ -244,6 +250,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
             val staggerFactor = 3.0f
 
             if (visible) {
+                updateMoreMenuLayout()
                 moreOverlay.visibility = VISIBLE
                 val animations = arrayListOf<Animator>()
                 animations.add(ObjectAnimator.ofFloat(moreOverlayBackground, "alpha", 0.0f, 1.0f).setDuration(duration))
@@ -403,9 +410,38 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 button.updateActive(_fragment, true);
         }
 
+        private fun updateMoreMenuLayout(widthPxOverride: Int = 0) {
+            val widthPx = when {
+                widthPxOverride > 0 -> widthPxOverride
+                width > 0 -> width
+                else -> resources.displayMetrics.widthPixels
+            }
+            val totalWidthDp = widthPx / resources.displayMetrics.density
+            if (totalWidthDp <= 0f) return
+            val columns = MenuButtonItemViewHolder.getAutoSizeColumns(totalWidthDp)
+            val changed = columns != moreColumns || kotlin.math.abs(totalWidthDp - _currentTotalWidthDp) > 1f
+            _currentTotalWidthDp = totalWidthDp
+            moreColumns = columns
+            val lm = _layoutMoreButtons.layoutManager as? GridLayoutManager
+            if (lm == null || lm.spanCount != columns) {
+                _layoutMoreButtons.layoutManager = GridLayoutManager(context, columns, GridLayoutManager.VERTICAL, true)
+            }
+            if (changed) {
+                _layoutMoreButtons.adapter?.notifyDataSetChanged()
+            }
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (w > 0 && w != oldw) {
+                post { updateMoreMenuLayout(w) }
+            }
+        }
+
         override fun onConfigurationChanged(newConfig: Configuration?) {
             super.onConfigurationChanged(newConfig)
 
+            updateMoreMenuLayout()
             updateAllButtonVisibility()
         }
 
@@ -503,6 +539,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
             var button: MenuButtonItem? = null;
 
             var parentFragment: MenuBottomBarFragment? = null;
+            var widthDpProvider: (() -> Float)? = null;
 
             init {
                 root = _view.findViewById(R.id.root);
@@ -520,6 +557,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
 
             override fun bind(value: MenuButtonItem) {
                 button = value;
+                widthDpProvider?.invoke()?.let { if (it > 0f) setAutoSize(it) }
                 textName.text = _view.context.getString(value.def.string);
                 imageIcon.setImageResource(value.def.iconActive);
             }

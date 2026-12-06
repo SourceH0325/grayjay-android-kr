@@ -293,6 +293,8 @@ class VideoDetailView : ConstraintLayout {
     private val _container_content_liveChat: LiveChatOverlay;
     private val _container_content_browser: WebviewOverlay;
     private val _container_content_chapters: ChaptersOverlay;
+    private val _fullscreenMoreOverlay: com.futo.platformplayer.views.overlays.FullscreenMoreVideosOverlay;
+    private var _lastRecommendations: List<IPlatformVideo>? = null;
 
     private var _container_content_current: View;
 
@@ -328,6 +330,14 @@ class VideoDetailView : ConstraintLayout {
     private var _commentsCount = 0;
     private var _slideUpOverlay: SlideUpMenuOverlay? = null;
     private var _autoplayVideo: IPlatformVideo? = null
+    private val _playHistory = ArrayDeque<IPlatformVideo>()
+    private var _isNavigatingPrev: Boolean = false
+
+    private fun syncPlayerNextPrevious() {
+        _player.hasExternalPrev = _playHistory.isNotEmpty()
+        _player.hasExternalNext = _autoplayVideo != null
+        _player.updateNextPrevious()
+    }
 
     //Events
     val onMinimize = Event0();
@@ -419,6 +429,18 @@ class VideoDetailView : ConstraintLayout {
         _container_content_liveChat = findViewById(R.id.videodetail_container_livechat);
         _container_content_browser = findViewById(R.id.videodetail_container_webview)
         _container_content_chapters = findViewById(R.id.videodetail_container_chapters);
+        _fullscreenMoreOverlay = findViewById(R.id.fullscreen_more_videos_overlay);
+        _fullscreenMoreOverlay.onVideoSelected.subscribe { selectedVideo ->
+            setVideoOverview(selectedVideo, true, 0, true)
+        }
+        _fullscreenMoreOverlay.onChannelClicked.subscribe {
+            val author = (video ?: _searchVideo)?.author ?: return@subscribe
+            if (fragment.isFullscreen) {
+                setFullscreen(false)
+            }
+            onMinimize.emit()
+            fragment.navigate<ChannelFragment>(author, withHistory = true)
+        }
 
         _addCommentView = findViewById(R.id.add_comment_view);
         _commentsList = findViewById(R.id.comments_list);
@@ -662,6 +684,21 @@ class VideoDetailView : ConstraintLayout {
         _player.onDatasourceError.subscribe(::onDataSourceError);
         _player.onNext.subscribe { nextVideo(true, true, true) };
         _player.onPrevious.subscribe { prevVideo(true) };
+        _player.onMoreVideosClicked.subscribe {
+            val currentVid = video ?: _searchVideo
+            if (currentVid != null) {
+                _fullscreenMoreOverlay.bindVideo(
+                    title = _title.text?.toString() ?: currentVid.name,
+                    channelName = _channelName.text?.toString() ?: currentVid.author.name,
+                    channelUrl = currentVid.author.url,
+                    channelThumbnail = currentVid.author.thumbnail,
+                    subscribers = currentVid.author.subscribers
+                )
+                _fullscreenMoreOverlay.setRecommendations(_lastRecommendations)
+                _player.gestureControl.hideControls(false)
+                _fullscreenMoreOverlay.show()
+            }
+        }
         _cast.onPrevious.subscribe { prevVideo(true) };
         _cast.onNext.subscribe { nextVideo(true, true, true) };
 
@@ -1362,10 +1399,22 @@ class VideoDetailView : ConstraintLayout {
             return;
         }
 
+        val prevCurrent = this.video ?: _searchVideo
+        if (!_isNavigatingPrev && prevCurrent != null && prevCurrent.url != video.url) {
+            if (_playHistory.lastOrNull()?.url != prevCurrent.url) {
+                _playHistory.addLast(prevCurrent)
+                if (_playHistory.size > 30) {
+                    _playHistory.removeFirst()
+                }
+            }
+        }
+        _isNavigatingPrev = false
+
         this.video = null;
         cleanupPlaybackTracker();
         _searchVideo = video;
         _autoplayVideo = null
+        syncPlayerNextPrevious()
         Logger.i(TAG, "Autoplay video cleared (setVideoOverview)")
         _videoResumePositionMilliseconds = (if (video is PlatformVideoPlaceholder)
             video.resumeSeconds
@@ -1548,8 +1597,8 @@ class VideoDetailView : ConstraintLayout {
         if (video is JSVideoDetails) {
             fragment.lifecycleScope.launch(Dispatchers.IO) {
                 try {
-                    //TODO: Implement video.getContentChapters()
-                    val chapters = null ?: StatePlatform.instance.getContentChapters(video.url);
+                    val rawChapters = StatePlatform.instance.getContentChapters(video.url);
+                    val chapters = rawChapters?.let { YouTubeTitleResolver.localizeChapters(video.url, it) };
                     _player.setChapters(chapters);
                     _cast.setChapters(chapters);
                     _chapters = _player.getChapters();
@@ -1849,6 +1898,7 @@ class VideoDetailView : ConstraintLayout {
         }
 
         _player.updateNextPrevious();
+        syncPlayerNextPrevious();
         updateMoreButtons();
 
         if (videoDetail is TutorialFragment.TutorialVideo || videoDetail is LocalVideoDetails) {
@@ -1867,7 +1917,7 @@ class VideoDetailView : ConstraintLayout {
             _layoutChangeBottomSection.visibility = View.VISIBLE
         }
 
-        if (StatePlayer.instance.autoplay) {
+        if (videoDetail !is TutorialFragment.TutorialVideo && videoDetail !is LocalVideoDetails) {
             _taskLoadRecommendations.cancel()
             _taskLoadRecommendations.run(videoDetail.url)
         }
@@ -2463,10 +2513,17 @@ class VideoDetailView : ConstraintLayout {
         Logger.i(TAG, "prevVideo")
         checkAndRemoveWatchLater();
 
-        val next = StatePlayer.instance.prevQueueItem(withoutRemoval || _player.duration < 100 || (_player.position.toFloat() / _player.duration) < 0.9);
-        if(next != null) {
-            setVideoOverview(next, true, 0, true);
+        var prev = StatePlayer.instance.prevQueueItem(withoutRemoval || _player.duration < 100 || (_player.position.toFloat() / _player.duration) < 0.9);
+        if (prev == null && _playHistory.isNotEmpty()) {
+            prev = _playHistory.removeLast()
+            _isNavigatingPrev = true
         }
+        if (prev != null) {
+            setVideoOverview(prev, true, 0, true);
+        } else if (_player.position > 3000) {
+            handleSeek(0)
+        }
+        syncPlayerNextPrevious()
     }
 
     fun nextVideo(forceLoop: Boolean = false, withoutRemoval: Boolean = false, bypassVideoLoop: Boolean = false): Boolean {
@@ -2477,7 +2534,7 @@ class VideoDetailView : ConstraintLayout {
         Log.i(TAG, "next queue item ${next?.url} (${next?.name})")
 
         val autoplayVideo = _autoplayVideo
-        if (next == null && autoplayVideo != null && StatePlayer.instance.autoplay) {
+        if (next == null && autoplayVideo != null && (StatePlayer.instance.autoplay || bypassVideoLoop)) {
             Logger.i(TAG, "Found autoplay video!")
             StatePlayer.instance.setAutoplayed(autoplayVideo.url)
             next = autoplayVideo
@@ -3112,6 +3169,9 @@ class VideoDetailView : ConstraintLayout {
 
     fun setFullscreen(fullscreen : Boolean) {
         Logger.i(TAG, "setFullscreen(fullscreen=$fullscreen)")
+        if (!fullscreen) {
+            _fullscreenMoreOverlay.hide()
+        }
         _player.setFullScreen(fullscreen)
     }
     private fun setLoading(isLoading : Boolean) {
@@ -3248,9 +3308,14 @@ class VideoDetailView : ConstraintLayout {
     }
 
     private fun setRecommendations(results: List<IPlatformVideo>?, message: String? = null) {
-        if (results != null && StatePlayer.instance.autoplay) {
+        _lastRecommendations = results
+        if (_fullscreenMoreOverlay.visibility == View.VISIBLE) {
+            _fullscreenMoreOverlay.setRecommendations(results)
+        }
+        if (results != null) {
             _autoplayVideo = results.firstOrNull { !StatePlayer.instance.wasAutoplayed(it.url) }
             Logger.i(TAG, "Autoplay video set (url = ${_autoplayVideo?.url})")
+            syncPlayerNextPrevious()
         }
 
         if (_tabIndex == 2) {
@@ -3367,12 +3432,13 @@ class VideoDetailView : ConstraintLayout {
         else
             RemoteAction(Icon.createWithResource(context, R.drawable.ic_play_notif), context.getString(R.string.play), context.getString(R.string.resumes_the_video), MediaControlReceiver.getPlayIntent(context, 1));
 
-        val toBackgroundAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_screen_share), context.getString(R.string.background), context.getString(R.string.background_switch_audio), MediaControlReceiver.getToBackgroundIntent(context, 7));
+        val prevAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_skip_previous), context.getString(R.string.previous), context.getString(R.string.previous), MediaControlReceiver.getPrevIntent(context, 3));
+        val nextAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_skip_next), context.getString(R.string.next), context.getString(R.string.next), MediaControlReceiver.getNextIntent(context, 4));
 
         val params = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(videoSourceWidth, videoSourceHeight))
             .setSourceRectHint(r)
-            .setActions(listOf(toBackgroundAction, playpauseAction))
+            .setActions(listOf(prevAction, playpauseAction, nextAction))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             params.setAutoEnterEnabled(shouldEnterPictureInPicture)

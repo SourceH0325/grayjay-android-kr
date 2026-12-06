@@ -74,6 +74,95 @@ object YouTubeTitleResolver {
         return null
     }
 
+    private val chapterRendererSimpleRegex = Regex(""""chapterRenderer"\s*:\s*\{[^}]{0,300}?"title"\s*:\s*\{\s*"simpleText"\s*:\s*"((?:\\.|[^"\\])*)"\s*\}[^}]{0,200}?"timeRangeStartMillis"\s*:\s*(\d+)""")
+    private val macroMarkerSimpleRegex = Regex(""""macroMarkersListItemRenderer"\s*:\s*\{[^}]{0,400}?"title"\s*:\s*\{\s*"simpleText"\s*:\s*"((?:\\.|[^"\\])*)"\s*\}[^}]{0,400}?"timeDescription"\s*:\s*\{\s*"simpleText"\s*:\s*"([0-9:]+)"\s*\}""")
+    private val chaptersCache = ConcurrentHashMap<String, Map<Long, String>>()
+
+    private fun unescapeJsonString(raw: String): String {
+        return try {
+            JSONObject("{\"v\":\"$raw\"}").getString("v").trim()
+        } catch (_: Throwable) {
+            raw.trim()
+        }
+    }
+
+    private fun parseTimestampToSeconds(ts: String): Long? {
+        val parts = ts.trim().split(":").mapNotNull { it.toLongOrNull() }
+        return when (parts.size) {
+            2 -> parts[0] * 60 + parts[1]
+            3 -> parts[0] * 3600 + parts[1] * 60 + parts[2]
+            else -> null
+        }
+    }
+
+    private fun fetchKoreanChapters(videoId: String): Map<Long, String> {
+        chaptersCache[videoId]?.let { return it }
+        val result = linkedMapOf<Long, String>()
+        try {
+            val request = Request.Builder()
+                .url("https://www.youtube.com/watch?v=$videoId&hl=ko")
+                .header("Accept-Language", "ko-KR,ko;q=0.9")
+                .header("Cookie", "PREF=hl=ko&gl=KR")
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return emptyMap()
+                val body = response.body?.string() ?: return emptyMap()
+                for (m in chapterRendererSimpleRegex.findAll(body)) {
+                    val title = unescapeJsonString(m.groupValues[1])
+                    val startSec = (m.groupValues[2].toLongOrNull() ?: continue) / 1000L
+                    if (title.isNotBlank() && !result.containsKey(startSec)) {
+                        result[startSec] = title
+                    }
+                }
+                if (result.isEmpty()) {
+                    for (m in macroMarkerSimpleRegex.findAll(body)) {
+                        val title = unescapeJsonString(m.groupValues[1])
+                        val startSec = parseTimestampToSeconds(m.groupValues[2]) ?: continue
+                        if (title.isNotBlank() && !result.containsKey(startSec)) {
+                            result[startSec] = title
+                        }
+                    }
+                }
+            }
+        } catch (ex: Throwable) {
+            Logger.v(TAG, "Korean chapters lookup failed for $videoId: ${ex.message}")
+        }
+        if (result.isNotEmpty()) {
+            chaptersCache[videoId] = result
+        }
+        return result
+    }
+
+    fun localizeChapters(
+        videoUrl: String?,
+        chapters: List<com.futo.platformplayer.api.media.models.chapters.IChapter>
+    ): List<com.futo.platformplayer.api.media.models.chapters.IChapter> {
+        if (!isKoreanLocale() || chapters.isEmpty()) return chapters
+        val videoId = extractVideoId(videoUrl) ?: return chapters
+        val hasNonKoreanNormalChapter = chapters.any {
+            it.type == com.futo.platformplayer.api.media.models.chapters.ChapterType.NORMAL &&
+                it.name.isNotBlank() && !containsHangul(it.name)
+        }
+        if (!hasNonKoreanNormalChapter) return chapters
+
+        val koMap = fetchKoreanChapters(videoId)
+        if (koMap.isEmpty()) return chapters
+
+        return chapters.map { ch ->
+            if (ch.type != com.futo.platformplayer.api.media.models.chapters.ChapterType.NORMAL) {
+                ch
+            } else {
+                val sec = ch.timeStart.toLong()
+                val koName = koMap[sec] ?: koMap[sec - 1] ?: koMap[sec + 1]
+                if (!koName.isNullOrBlank()) {
+                    com.futo.platformplayer.api.media.platforms.js.models.JSChapter(koName, ch.timeStart, ch.timeEnd, ch.type)
+                } else {
+                    ch
+                }
+            }
+        }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val semaphore = Semaphore(6)
