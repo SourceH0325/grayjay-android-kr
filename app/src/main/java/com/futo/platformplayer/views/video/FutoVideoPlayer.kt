@@ -628,8 +628,9 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
 
             StateApp.instance.scopeOrNull?.launch(Dispatchers.Main) {
                 if (currentChapter != null) {
-                    _control_chapter.text = " • " + currentChapter.name;
-                    _control_chapter_fullscreen.text = " • " + currentChapter.name;
+                    val localizedChapterName = com.futo.platformplayer.views.adapters.ChapterViewHolder.localizeName(context, currentChapter.name)
+                    _control_chapter.text = " • " + localizedChapterName;
+                    _control_chapter_fullscreen.text = " • " + localizedChapterName;
                 } else {
                     _control_chapter.text = "";
                     _control_chapter_fullscreen.text = "";

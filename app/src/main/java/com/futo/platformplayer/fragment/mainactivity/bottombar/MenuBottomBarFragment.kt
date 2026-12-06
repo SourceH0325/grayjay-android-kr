@@ -323,7 +323,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 }
 
                 _layoutBottomBarButtons.addView(menuButton)
-                if (index < buttonDefinitions.size - 1) {
+                if (index < buttons.size - 1) {
                     _layoutBottomBarButtons.addView(Space(context).apply {
                         layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
                     })
@@ -416,16 +416,15 @@ class MenuBottomBarFragment : MainActivityFragment() {
             }
 
             val defs = currentButtonDefinitions?.toMutableList() ?: return
-            val metrics = resources.displayMetrics
-            _buttonsVisible = floor(metrics.widthPixels.toDouble() / 65.dp(resources).toDouble()).roundToInt();
-            if (_buttonsVisible >= defs.size) {
-                updateBottomMenuButtons(defs.toMutableList(), false);
-            } else if (_buttonsVisible > 0) {
-                updateBottomMenuButtons(defs.take(_buttonsVisible - 1).toMutableList(), true);
-                updateMoreButtons(defs.drop(_buttonsVisible - 1).toMutableList());
+            val primaryIds = setOf(0, 1, 12, 2)
+            val barButtons = defs.filter { it.id in primaryIds }.toMutableList()
+            val moreButtons = defs.filter { it.id !in primaryIds }.toMutableList()
+
+            if (moreButtons.isNotEmpty()) {
+                updateBottomMenuButtons(barButtons, true);
+                updateMoreButtons(moreButtons);
             } else {
-                updateBottomMenuButtons(mutableListOf(), false)
-                updateMoreButtons(defs.toMutableList())
+                updateBottomMenuButtons(barButtons, false);
             }
         }
 
@@ -455,7 +454,15 @@ class MenuBottomBarFragment : MainActivityFragment() {
         }
 
         private fun updateButtonDefinitions() {
+            val hiddenIds = hashSetOf<Int>()
+            if (Settings.instance.bottomBar.hideSubscriptions) hiddenIds.add(1)
+            if (Settings.instance.bottomBar.hideLibrary) hiddenIds.add(12)
+            if (Settings.instance.bottomBar.hideCreators) hiddenIds.add(2)
+
             val newCurrentButtonDefinitions = Settings.instance.tabs.filter { it.enabled }.mapNotNull {
+                if (it.id in hiddenIds) {
+                    return@mapNotNull null
+                }
                 if (it.id == 1 && !_subscriptionsVisible) {
                     return@mapNotNull null
                 }
@@ -465,7 +472,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
 
             //Add unconfigured tabs with default values
             buttonDefinitions.forEach { buttonDefinition ->
-                if (!Settings.instance.tabs.any { it.id == buttonDefinition.id }) {
+                if (buttonDefinition.id !in hiddenIds && !Settings.instance.tabs.any { it.id == buttonDefinition.id }) {
                     newCurrentButtonDefinitions.add(buttonDefinition)
                 }
             }
@@ -549,44 +556,33 @@ class MenuBottomBarFragment : MainActivityFragment() {
         class MenuButton: LinearLayout {
             val definition: ButtonDefinition;
 
+            private val _root: LinearLayout;
             private val _buttonImage: ImageView;
             private val _textButton: TextView;
 
             constructor(context: Context, def: ButtonDefinition, fragment: MenuBottomBarFragment, isMore: Boolean): super(context) {
                 inflate(context, if(isMore) R.layout.view_bottom_more_menu_button else R.layout.view_bottom_menu_button, this);
-                layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+                layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
 
                 this.definition = def;
 
+                _root = findViewById(R.id.root);
                 _buttonImage = findViewById(R.id.image_button);
-                //_buttonImage.setImageResource(if (def.isActive(fragment)) def.iconActive else def.icon);
-                _buttonImage.setImageResource(definition.iconActive);
-                if(definition.isActive(fragment) || isMore) {
-                    this.alpha = 1f;
-                }
-                else {
-                    this.alpha = 0.5f;
-                }
-
                 _textButton = findViewById(R.id.text_button);
                 _textButton.text = resources.getString(def.string);
 
-                val root = findViewById<LinearLayout>(R.id.root);
-                root.setOnClickListener {
+                updateActive(fragment, isMore)
+
+                _root.setOnClickListener {
                     this.performClick();
                 }
             }
 
             fun updateActive(fragment: MenuBottomBarFragment, isMore: Boolean = false, overrideValue: Boolean? = null) {
-                //_buttonImage.setImageResource(if (definition.isActive(fragment)) definition.iconActive else definition.icon);
                 _buttonImage.setImageResource(definition.iconActive);
+                _root.background = null;
                 val isActive = overrideValue ?: definition.isActive(fragment) || isMore
-                if(isActive) {
-                    this.alpha = 1f;
-                }
-                else {
-                    this.alpha = 0.5f;
-                }
+                this.alpha = if (isActive) 1f else 0.5f;
             }
         }
     }
@@ -610,9 +606,9 @@ class MenuBottomBarFragment : MainActivityFragment() {
             }),
             ButtonDefinition(1, R.drawable.ic_subscriptions, R.drawable.ic_subscriptions_filled, R.string.subscriptions, canToggle = true, { it.currentMain is SubscriptionsFeedFragment }, { it.navigateTab<SubscriptionsFeedFragment>() }),
             //if(Build.VERSION.SDK_INT > Build.VERSION_CODES.P)
-                ButtonDefinition(12, R.drawable.ic_library, R.drawable.ic_library, R.string.library, canToggle = false, { it.currentMain is LibraryFragment }, { it.navigateTab<LibraryFragment>() })
+                ButtonDefinition(12, R.drawable.ic_library, R.drawable.ic_library, R.string.library, canToggle = true, { it.currentMain is LibraryFragment }, { it.navigateTab<LibraryFragment>() })
             ,//else null,
-            ButtonDefinition(2, R.drawable.ic_creators, R.drawable.ic_creators_filled, R.string.creators, canToggle = false, { it.currentMain is CreatorsFragment }, { it.navigateTab<CreatorsFragment>() }),
+            ButtonDefinition(2, R.drawable.ic_creators, R.drawable.ic_creators_filled, R.string.creators, canToggle = true, { it.currentMain is CreatorsFragment }, { it.navigateTab<CreatorsFragment>() }),
             ButtonDefinition(3, R.drawable.ic_sources, R.drawable.ic_sources_filled, R.string.sources, canToggle = false, { it.currentMain is SourcesFragment }, { it.navigateTab<SourcesFragment>() }),
             ButtonDefinition(4, R.drawable.ic_playlist, R.drawable.ic_playlist_filled, R.string.playlists, canToggle = false, { it.currentMain is PlaylistsFragment }, { it.navigateTab<PlaylistsFragment>() }),
             ButtonDefinition(11, R.drawable.ic_smart_display, R.drawable.ic_smart_display_filled, R.string.shorts, canToggle = true, { it.currentMain is ShortsFragment && !(it.currentMain as ShortsFragment).isChannelShortsMode }, { it.navigateTab<ShortsFragment>() }),

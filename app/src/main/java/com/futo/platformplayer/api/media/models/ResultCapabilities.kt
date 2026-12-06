@@ -1,9 +1,11 @@
 package com.futo.platformplayer.api.media.models
 
+import android.content.Context
 import com.caoccao.javet.values.V8Value
 import com.caoccao.javet.values.primitive.V8ValueInteger
 import com.caoccao.javet.values.reference.V8ValueArray
 import com.caoccao.javet.values.reference.V8ValueObject
+import com.futo.platformplayer.R
 import com.futo.platformplayer.engine.IV8PluginConfig
 import com.futo.platformplayer.ensureIsBusy
 import com.futo.platformplayer.expectV8Variant
@@ -44,6 +46,66 @@ class ResultCapabilities(
         const val DURATION_SHORT = "SHORT";
         const val DURATION_MEDIUM = "MEDIUM";
         const val DURATION_LONG = "LONG";
+
+        fun localizeSort(context: Context, sort: String): String {
+            return when (sort.trim().uppercase()) {
+                "DEFAULT" -> context.getString(R.string.sort_default)
+                ORDER_CHONOLOGICAL, "NEWEST", "DATE", "UPLOAD DATE" -> context.getString(R.string.sort_chronological)
+                "VIEWS", "MOST VIEWS", "MOST VIEWED" -> context.getString(R.string.sort_views)
+                "RATING", "HIGHEST RATING", "TOP RATED" -> context.getString(R.string.sort_rating)
+                "RELEVANCE" -> context.getString(R.string.sort_relevance)
+                "POPULAR", "MOST POPULAR" -> context.getString(R.string.sort_popular)
+                "OLDEST" -> context.getString(R.string.sort_oldest)
+                else -> sort
+            }
+        }
+
+        fun localizeFilterGroup(context: Context, group: FilterGroup): String {
+            return when (group.idOrName.trim().lowercase()) {
+                "date", "upload date" -> context.getString(R.string.filter_group_upload_date)
+                "duration" -> context.getString(R.string.filter_group_duration)
+                "features" -> context.getString(R.string.filter_group_features)
+                "type" -> context.getString(R.string.filter_group_type)
+                else -> when (group.name.trim().lowercase()) {
+                    "date", "upload date" -> context.getString(R.string.filter_group_upload_date)
+                    "duration" -> context.getString(R.string.filter_group_duration)
+                    "features" -> context.getString(R.string.filter_group_features)
+                    "type" -> context.getString(R.string.filter_group_type)
+                    else -> group.name
+                }
+            }
+        }
+
+        fun localizeFilterOption(context: Context, option: FilterCapability): String {
+            val key = option.idOrName.trim().uppercase()
+            return when (key) {
+                DATE_LAST_HOUR, "LAST HOUR" -> context.getString(R.string.filter_last_hour)
+                DATE_TODAY, "THIS DAY" -> context.getString(R.string.filter_today)
+                DATE_LAST_WEEK, "THIS WEEK", "LAST WEEK" -> context.getString(R.string.filter_this_week)
+                DATE_LAST_MONTH, "THIS MONTH", "LAST MONTH" -> context.getString(R.string.filter_this_month)
+                DATE_LAST_YEAR, "THIS YEAR", "LAST YEAR" -> context.getString(R.string.filter_this_year)
+                DURATION_SHORT, "UNDER 4 MINUTES" -> context.getString(R.string.filter_duration_short)
+                DURATION_MEDIUM, "4-20 MINUTES" -> context.getString(R.string.filter_duration_medium)
+                DURATION_LONG, "OVER 20 MINUTES" -> context.getString(R.string.filter_duration_long)
+                "SUBTITLES", "SUBTITLES/CC" -> context.getString(R.string.filter_feature_subtitles)
+                "LIVE" -> context.getString(R.string.filter_feature_live)
+                "CREATIVE COMMONS" -> context.getString(R.string.filter_feature_cc)
+                else -> when (option.name.trim().uppercase()) {
+                    "LAST HOUR" -> context.getString(R.string.filter_last_hour)
+                    "TODAY", "THIS DAY" -> context.getString(R.string.filter_today)
+                    "THIS WEEK", "LAST WEEK" -> context.getString(R.string.filter_this_week)
+                    "THIS MONTH", "LAST MONTH" -> context.getString(R.string.filter_this_month)
+                    "THIS YEAR", "LAST YEAR" -> context.getString(R.string.filter_this_year)
+                    "UNDER 4 MINUTES", "SHORT" -> context.getString(R.string.filter_duration_short)
+                    "4-20 MINUTES", "MEDIUM" -> context.getString(R.string.filter_duration_medium)
+                    "OVER 20 MINUTES", "LONG" -> context.getString(R.string.filter_duration_long)
+                    "SUBTITLES", "SUBTITLES/CC" -> context.getString(R.string.filter_feature_subtitles)
+                    "LIVE" -> context.getString(R.string.filter_feature_live)
+                    "CREATIVE COMMONS" -> context.getString(R.string.filter_feature_cc)
+                    else -> option.name
+                }
+            }
+        }
 
         fun fromV8(config: IV8PluginConfig, value: V8ValueObject): ResultCapabilities {
             val contextName = "ResultCapabilities";

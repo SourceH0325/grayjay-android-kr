@@ -139,7 +139,7 @@ class UISlideOverlays {
             val menu = SlideUpMenuOverlay(
                 container.context,
                 container,
-                "Subscription Settings",
+                container.context.getString(R.string.sub_settings_title),
                 null,
                 true,
                 listOf()
@@ -156,7 +156,7 @@ class UISlideOverlays {
                                 SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_notifications,
-                                    "Notifications",
+                                    container.context.getString(R.string.sub_settings_notifications),
                                     "",
                                     tag = "notifications",
                                     call = {
@@ -170,8 +170,8 @@ class UISlideOverlays {
                                         .isNotEmpty()
                                 )
                                     SlideUpMenuGroup(
-                                        container.context, "Subscription Groups",
-                                        "You can select which groups this subscription is part of.",
+                                        container.context, container.context.getString(R.string.subscription_groups_title),
+                                        container.context.getString(R.string.sub_settings_groups_desc),
                                         -1, listOf()
                                     ) else null,
                                 if (StateSubscriptionGroups.instance.getSubscriptionGroups()
@@ -223,15 +223,15 @@ class UISlideOverlays {
                                         return@SlideUpMenuRecycler adapter;
                                     } else null,
                                 SlideUpMenuGroup(
-                                    container.context, "Fetch Settings",
-                                    "Depending on the platform you might not need to enable a type for it to be available.",
+                                    container.context, container.context.getString(R.string.sub_settings_fetch_title),
+                                    container.context.getString(R.string.sub_settings_fetch_desc),
                                     -1, listOf()
                                 ),
                                 if (capabilities.hasType(ResultCapabilities.TYPE_LIVE)) SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_live_tv,
-                                    "Livestreams",
-                                    "Check for livestreams",
+                                    container.context.getString(R.string.sub_settings_livestreams),
+                                    container.context.getString(R.string.sub_settings_check_livestreams),
                                     tag = "fetchLive",
                                     call = {
                                         subscription.doFetchLive =
@@ -243,8 +243,8 @@ class UISlideOverlays {
                                 if (capabilities.hasType(ResultCapabilities.TYPE_STREAMS)) SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_play,
-                                    "Streams",
-                                    "Check for streams",
+                                    container.context.getString(R.string.sub_settings_streams),
+                                    container.context.getString(R.string.sub_settings_check_streams),
                                     tag = "fetchStreams",
                                     call = {
                                         subscription.doFetchStreams =
@@ -257,8 +257,8 @@ class UISlideOverlays {
                                     SlideUpMenuItem(
                                         container.context,
                                         R.drawable.ic_play,
-                                        "Videos",
-                                        "Check for videos",
+                                        container.context.getString(R.string.videos),
+                                        container.context.getString(R.string.sub_settings_check_videos),
                                         tag = "fetchVideos",
                                         call = {
                                             subscription.doFetchVideos =
@@ -270,8 +270,8 @@ class UISlideOverlays {
                                     SlideUpMenuItem(
                                         container.context,
                                         R.drawable.ic_play,
-                                        "Content",
-                                        "Check for content",
+                                        container.context.getString(R.string.sub_settings_content),
+                                        container.context.getString(R.string.sub_settings_check_content),
                                         tag = "fetchVideos",
                                         call = {
                                             subscription.doFetchVideos =
@@ -283,8 +283,8 @@ class UISlideOverlays {
                                 if (capabilities.hasType(ResultCapabilities.TYPE_POSTS)) SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_chat,
-                                    "Posts",
-                                    "Check for posts",
+                                    container.context.getString(R.string.sub_settings_posts),
+                                    container.context.getString(R.string.sub_settings_check_posts),
                                     tag = "fetchPosts",
                                     call = {
                                         subscription.doFetchPosts =
@@ -325,7 +325,7 @@ class UISlideOverlays {
                                 if (Settings.instance.subscriptions.subscriptionsBackgroundUpdateInterval == 0) {
                                     UIDialogs.toast(
                                         container.context,
-                                        "Enable 'Background Update' in settings for notifications to work"
+                                        container.context.getString(R.string.enable_bg_update_for_notif)
                                     );
 
                                     if (mainContext is MainActivity) {
@@ -348,10 +348,10 @@ class UISlideOverlays {
                                 } else if (!(mainContext?.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()) {
                                     UIDialogs.toast(
                                         container.context,
-                                        "Android notifications are disabled"
+                                        container.context.getString(R.string.android_notifications_disabled)
                                     );
                                     if (mainContext is MainActivity) {
-                                        mainContext.requestNotificationPermissions("Notifications are required for subscription updating and notifications to work");
+                                        mainContext.requestNotificationPermissions(container.context.getString(R.string.notifications_required_for_subs));
                                     }
                                 }
                             }
@@ -364,7 +364,7 @@ class UISlideOverlays {
                             subscription.doFetchPosts = originalPosts;
                         };
 
-                        menu.setOk("Save");
+                        menu.setOk(container.context.getString(R.string.save));
 
                         menu.show();
                     }
@@ -1069,7 +1069,7 @@ class UISlideOverlays {
             )));
 
 
-            menu = SlideUpMenuOverlay(container.context, container, "Download " + toDownload, null, true, items);
+            menu = SlideUpMenuOverlay(container.context, container, container.context.getString(R.string.download_target, toDownload), null, true, items);
 
             if(Settings.instance.downloads.getDefaultVideoQualityPixels() != 0) {
                 val defTarget = Settings.instance.downloads.getDefaultVideoQualityPixels();
@@ -1265,7 +1265,7 @@ class UISlideOverlays {
                     SlideUpMenuItem(
                         container.context,
                         R.drawable.ic_watchlist_add,
-                        "${container.context.getString(R.string.add_to)} " + StatePlayer.TYPE_WATCHLATER + "",
+                        "${container.context.getString(R.string.add_to)} " + container.context.getString(R.string.watch_later),
                         "${watchLater.size} " + container.context.getString(R.string.videos),
                         tag = "watch later",
                         call = { StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true); }),
@@ -1359,7 +1359,7 @@ class UISlideOverlays {
                     SlideUpMenuItem(
                         container.context,
                         R.drawable.ic_watchlist_add,
-                        StatePlayer.TYPE_WATCHLATER,
+                        container.context.getString(R.string.watch_later),
                         "${watchLater.size} " + container.context.getString(R.string.videos),
                         tag = "watch later",
                         call = {

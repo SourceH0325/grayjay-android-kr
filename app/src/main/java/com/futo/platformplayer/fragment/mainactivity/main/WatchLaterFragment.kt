@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
+import com.futo.platformplayer.R
 import com.futo.platformplayer.UISlideOverlays
 import com.futo.platformplayer.api.media.models.video.IPlatformVideo
 import com.futo.platformplayer.api.media.models.video.SerializedPlatformVideo
@@ -54,7 +55,7 @@ class WatchLaterFragment : MainFragment() {
         }
 
         fun onShown() {
-            setName("Watch Later");
+            setName(context.getString(R.string.watch_later));
             setVideos(StatePlaylists.instance.getWatchLater(), true);
 
             setButtonDownloadVisible(true);

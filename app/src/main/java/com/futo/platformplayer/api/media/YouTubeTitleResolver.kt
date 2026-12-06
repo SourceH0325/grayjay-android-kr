@@ -42,8 +42,12 @@ object YouTubeTitleResolver {
     private val OG_TITLE_REV_REGEX = Regex("""<meta\s+content=["']([^"']+)["']\s+property=["']og:title["']""", RegexOption.IGNORE_CASE)
     private val OG_DESC_REGEX = Regex("""<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val OG_DESC_REV_REGEX = Regex("""<meta\s+content=["']([^"']+)["']\s+property=["']og:description["']""", RegexOption.IGNORE_CASE)
-    private val KO_SUBS_REGEX = Regex("""구독자\s*([0-9]+(?:\.[0-9]+)?)\s*(천|만|억)?명""")
-    private val EN_SUBS_REGEX = Regex("""([0-9]+(?:\.[0-9]+)?)\s*([KMB])?\s+subscribers""", RegexOption.IGNORE_CASE)
+    private val KO_SUBS_REGEX = Regex("""구독자\s*([0-9,]+(?:\.[0-9]+)?)\s*(천|만|억)?명""")
+    private val EN_SUBS_REGEX = Regex("""([0-9,]+(?:\.[0-9]+)?)\s*([KMB])?\s+subscribers""", RegexOption.IGNORE_CASE)
+    private val HEADER_CONTENT_KO_SUBS_REGEX = Regex(""""content"\s*:\s*"구독자\s*([0-9,]+(?:\.[0-9]+)?)\s*(천|만|억)?명"""")
+    private val HEADER_CONTENT_EN_SUBS_REGEX = Regex(""""content"\s*:\s*"([0-9,]+(?:\.[0-9]+)?)\s*([KMB])?\s+subscribers"""", RegexOption.IGNORE_CASE)
+    private val SUBSCRIBER_COUNT_TEXT_KO_REGEX = Regex(""""subscriberCountText"\s*:\s*\{[^}]{0,200}?구독자\s*([0-9,]+(?:\.[0-9]+)?)\s*(천|만|억)?명""")
+    private val SUBSCRIBER_COUNT_TEXT_EN_REGEX = Regex(""""subscriberCountText"\s*:\s*\{[^}]{0,200}?([0-9,]+(?:\.[0-9]+)?)\s*([KMB])?\s+subscribers""", RegexOption.IGNORE_CASE)
     private val RSS_AUTHOR_REGEX = Regex("""<author>\s*<name>([^<]+)</name>""", RegexOption.IGNORE_CASE)
 
     data class ChannelInfo(
@@ -54,6 +58,21 @@ object YouTubeTitleResolver {
 
     private val channelInfoCache = ConcurrentHashMap<String, ChannelInfo>()
     private val channelInfoInFlight = ConcurrentHashMap<String, Deferred<ChannelInfo?>>()
+    private val channelSubscribersCache = ConcurrentHashMap<String, Long>()
+
+    fun recordChannelSubscribers(channelUrl: String?, subscribers: Long?) {
+        if (subscribers == null || subscribers <= 0L) return
+        val key = normalizeChannelKey(channelUrl) ?: return
+        channelSubscribersCache[key] = subscribers
+    }
+
+    fun getCachedChannelSubscribers(channelUrl: String?, urlAlternatives: List<String>? = null): Long? {
+        normalizeChannelKey(channelUrl)?.let { channelSubscribersCache[it]?.let { subs -> return subs } }
+        urlAlternatives?.forEach { alt ->
+            normalizeChannelKey(alt)?.let { channelSubscribersCache[it]?.let { subs -> return subs } }
+        }
+        return null
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -383,10 +402,10 @@ object YouTubeTitleResolver {
         if (!isKoreanLocale()) return
         val needsName = currentName.isNotBlank() && !containsHangul(currentName)
         val needsDesc = !currentDescription.isNullOrBlank() && !containsHangul(currentDescription)
-        val needsSubs = currentSubscribers <= 0L
+        val key = normalizeChannelKey(channelUrl) ?: return
+        val needsSubs = channelSubscribersCache[key] == null
         if (!needsName && !needsDesc && !needsSubs) return
 
-        val key = normalizeChannelKey(channelUrl) ?: return
         val cached = channelInfoCache[key]
         if (cached != null) {
             mainHandler.post { onResolved(cached) }
@@ -423,31 +442,55 @@ object YouTubeTitleResolver {
         }
     }
 
+    private fun parseKoSubsMatch(match: MatchResult?): Long? {
+        if (match == null) return null
+        val num = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+        val mult = when (match.groupValues[2]) {
+            "천" -> 1_000.0
+            "만" -> 10_000.0
+            "억" -> 100_000_000.0
+            else -> 1.0
+        }
+        val res = (num * mult).toLong()
+        return if (res > 0L) res else null
+    }
+
+    private fun parseEnSubsMatch(match: MatchResult?): Long? {
+        if (match == null) return null
+        val num = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+        val mult = when (match.groupValues[2].uppercase(Locale.US)) {
+            "K" -> 1_000.0
+            "M" -> 1_000_000.0
+            "B" -> 1_000_000_000.0
+            else -> 1.0
+        }
+        val res = (num * mult).toLong()
+        return if (res > 0L) res else null
+    }
+
     private fun parseSubscribersCount(html: String): Long? {
-        val koMatch = KO_SUBS_REGEX.find(html)
-        if (koMatch != null) {
-            val num = koMatch.groupValues[1].toDoubleOrNull() ?: return null
-            val mult = when (koMatch.groupValues[2]) {
-                "천" -> 1_000.0
-                "만" -> 10_000.0
-                "억" -> 100_000_000.0
-                else -> 1.0
-            }
-            val res = (num * mult).toLong()
-            if (res > 0L) return res
+        // 1. Anchor to the channel's own pageHeaderViewModel / contentMetadataViewModel
+        val headerIdx = html.indexOf("\"pageHeaderViewModel\"").let {
+            if (it >= 0) it else html.indexOf("\"contentMetadataViewModel\"")
         }
-        val enMatch = EN_SUBS_REGEX.find(html)
-        if (enMatch != null) {
-            val num = enMatch.groupValues[1].toDoubleOrNull() ?: return null
-            val mult = when (enMatch.groupValues[2].uppercase(Locale.US)) {
-                "K" -> 1_000.0
-                "M" -> 1_000_000.0
-                "B" -> 1_000_000_000.0
-                else -> 1.0
-            }
-            val res = (num * mult).toLong()
-            if (res > 0L) return res
+        if (headerIdx >= 0) {
+            val headerSlice = html.substring(headerIdx, (headerIdx + 8000).coerceAtMost(html.length))
+            parseKoSubsMatch(HEADER_CONTENT_KO_SUBS_REGEX.find(headerSlice))?.let { return it }
+            parseEnSubsMatch(HEADER_CONTENT_EN_SUBS_REGEX.find(headerSlice))?.let { return it }
         }
+        // 2. Anchor to legacy c4TabbedHeaderRenderer.subscriberCountText
+        val c4Idx = html.indexOf("\"c4TabbedHeaderRenderer\"")
+        if (c4Idx >= 0) {
+            val c4Slice = html.substring(c4Idx, (c4Idx + 8000).coerceAtMost(html.length))
+            parseKoSubsMatch(SUBSCRIBER_COUNT_TEXT_KO_REGEX.find(c4Slice))?.let { return it }
+            parseEnSubsMatch(SUBSCRIBER_COUNT_TEXT_EN_REGEX.find(c4Slice))?.let { return it }
+        }
+        // 3. Fallback to subscriberCountText anywhere in header
+        parseKoSubsMatch(SUBSCRIBER_COUNT_TEXT_KO_REGEX.find(html))?.let { return it }
+        parseEnSubsMatch(SUBSCRIBER_COUNT_TEXT_EN_REGEX.find(html))?.let { return it }
+        // 4. Last-resort unanchored fallback
+        parseKoSubsMatch(KO_SUBS_REGEX.find(html))?.let { return it }
+        parseEnSubsMatch(EN_SUBS_REGEX.find(html))?.let { return it }
         return null
     }
 

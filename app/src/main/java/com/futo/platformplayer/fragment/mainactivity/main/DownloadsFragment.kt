@@ -218,7 +218,7 @@ class DownloadsFragment : MainFragment() {
 
                 _listPlaylists.removeAllViews();
                 if(watchLaterDownload != null) {
-                    val pdView = PlaylistDownloadItem(context, "Watch Later", watchLater.firstOrNull()?.thumbnails?.getHQThumbnail(), "WATCHLATER");
+                    val pdView = PlaylistDownloadItem(context, context.getString(R.string.watch_later), watchLater.firstOrNull()?.thumbnails?.getHQThumbnail(), "WATCHLATER");
                     pdView.setOnClickListener {
                         _frag.navigate<WatchLaterFragment>();
                     }

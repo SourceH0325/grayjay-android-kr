@@ -65,7 +65,7 @@ class ChapterViewHolder : ViewHolder {
     }
 
     fun bind(chapter: IChapter) {
-        _textTitle.text = chapter.name;
+        _textTitle.text = localizeName(itemView.context, chapter.name);
         _textTimestamp.text = chapter.timeStart.toLong().toHumanTime(false);
 
         if(chapter.type == ChapterType.NORMAL) {
@@ -85,5 +85,23 @@ class ChapterViewHolder : ViewHolder {
 
     companion object {
         private const val TAG = "CommentViewHolder";
+
+        fun localizeName(context: android.content.Context, name: String): String {
+            return when (name.trim().lowercase()) {
+                "sponsor" -> context.getString(R.string.chapter_sponsor)
+                "selfpromo", "self promotion", "unpaid/self promotion" -> context.getString(R.string.chapter_selfpromo)
+                "interaction", "interaction reminder", "interaction reminder (subscribe)" -> context.getString(R.string.chapter_interaction)
+                "intro", "intermission/intro animation" -> context.getString(R.string.chapter_intro)
+                "outro", "endcards/credits" -> context.getString(R.string.chapter_outro)
+                "preview", "preview/recap" -> context.getString(R.string.chapter_preview)
+                "filler", "filler tangent/jokes" -> context.getString(R.string.chapter_filler)
+                "music_offtopic", "music: non-music section", "non-music" -> context.getString(R.string.chapter_music_offtopic)
+                "poi_highlight", "highlight" -> context.getString(R.string.chapter_highlight)
+                "exclusive_access", "exclusive access" -> context.getString(R.string.chapter_exclusive_access)
+                "clip" -> context.getString(R.string.chapter_clip)
+                "non-clip" -> context.getString(R.string.chapter_non_clip)
+                else -> name
+            }
+        }
     }
 }

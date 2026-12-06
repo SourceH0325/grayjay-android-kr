@@ -300,10 +300,10 @@ class ContentSearchResultsFragment : MainFragment() {
                         val titles = arrayListOf<String>();
                         for (value in values) {
                             val title = filter.filters.firstOrNull { it.idOrName == value } ?: continue;
-                            titles.add(title.idOrName);
+                            titles.add(ResultCapabilities.localizeFilterOption(context, title));
                         }
 
-                        tags.add("${filter.name}: ${titles.joinToString(", ")}");
+                        tags.add("${ResultCapabilities.localizeFilterGroup(context, filter)}: ${titles.joinToString(", ")}");
                     }
                 }
 

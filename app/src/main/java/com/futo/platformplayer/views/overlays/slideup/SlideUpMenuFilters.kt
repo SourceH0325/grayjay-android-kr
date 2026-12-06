@@ -107,7 +107,7 @@ class SlideUpMenuFilters {
                 value = _filterValues[filterGroup.idOrName] ?: listOf();
             }
 
-            val g = SlideUpMenuRadioGroup(_container.context, filterGroup.name, filterGroup.filters.map { Pair(it.idOrName, it.idOrName) },
+            val g = SlideUpMenuRadioGroup(_container.context, ResultCapabilities.localizeFilterGroup(_container.context, filterGroup), filterGroup.filters.map { Pair(ResultCapabilities.localizeFilterOption(_container.context, it), it.idOrName) },
                 value, filterGroup.isMultiSelect, false);
 
             g.onSelectedChange.subscribe {

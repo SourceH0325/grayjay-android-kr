@@ -103,6 +103,14 @@ class SettingsFragment : MainFragment() {
                 _form.setObjectValues();
                 Settings.instance.save();
 
+                if (field.descriptor?.id == "hide_tab_subscriptions" || field.descriptor?.id == "hide_tab_library" || field.descriptor?.id == "hide_tab_creators") {
+                    Settings.instance.onTabsChanged.emit();
+                }
+
+                if (field.field?.name == "polycentricEnabled" && activity is MainActivity) {
+                    activity.getFragment<VideoDetailFragment>()._viewDetail?.updateHarborVisibility();
+                }
+
                 if(field.descriptor?.id == "app_language") {
                     Logger.i("SettingsActivity", "App language change detected, propogating to shared preferences");
                     StateApp.instance.setLocaleSetting(context, Settings.instance.language.getAppLanguageLocaleString());

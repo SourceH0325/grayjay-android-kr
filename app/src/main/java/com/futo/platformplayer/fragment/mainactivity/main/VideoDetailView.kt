@@ -609,7 +609,7 @@ class VideoDetailView : ConstraintLayout {
                         _player.seekTo((chapter.timeEnd * 1000).toLong());
                     }
 
-                    UIDialogs.toast(context, context.getString(R.string.skipped_chapter, chapter.name), false);
+                    UIDialogs.toast(context, context.getString(R.string.skipped_chapter, com.futo.platformplayer.views.adapters.ChapterViewHolder.localizeName(context, chapter.name)), false);
                 }
             }
         };
@@ -949,6 +949,12 @@ class VideoDetailView : ConstraintLayout {
         _cast.setChapters(null)
     }
 
+    fun updateHarborVisibility() {
+        if (!StatePolycentric.instance.enabled) {
+            _rating.visibility = View.GONE
+        }
+    }
+
     fun showChaptersUI(){
         video?.let {
             try {
@@ -981,7 +987,7 @@ class VideoDetailView : ConstraintLayout {
         },
             _chapters?.let {
               if(it != null && it.size > 0)
-                  RoundButton(context, R.drawable.ic_list, "Chapters", TAG_CHAPTERS) {
+                  RoundButton(context, R.drawable.ic_list, context.getString(R.string.chapters), TAG_CHAPTERS) {
                       showChaptersUI();
                   }
               else null
@@ -1413,6 +1419,7 @@ class VideoDetailView : ConstraintLayout {
         _subTitle.text = subTitleSegments.joinToString(" • ");
         _playWhenReady = true;
         if(video.author.subscribers != null) {
+            YouTubeTitleResolver.recordChannelSubscribers(video.author.url, video.author.subscribers)
             _channelMeta.text = if((video.author.subscribers ?: 0) > 0) video.author.subscribers!!.toHumanNumber() + " " + context.getString(R.string.subscribers)else "";
             (_channelName.layoutParams as MarginLayoutParams).setMargins(0, (DP_5 * -1).toInt(), 0, 0);
         } else {
@@ -1638,6 +1645,7 @@ class VideoDetailView : ConstraintLayout {
             }
         }
         if (video.author.subscribers != null) {
+            YouTubeTitleResolver.recordChannelSubscribers(video.author.url, video.author.subscribers)
             _channelMeta.text = if ((video.author.subscribers
                     ?: 0) > 0
             ) video.author.subscribers!!.toHumanNumber() + " " + context.getString(R.string.subscribers) else "";
@@ -1714,6 +1722,10 @@ class VideoDetailView : ConstraintLayout {
                     val hasDisliked = StatePolycentric.instance.myVideoRating(video.url) == false;
 
                     withContext(Dispatchers.Main) {
+                        if (!StatePolycentric.instance.enabled) {
+                            _rating.visibility = View.GONE
+                            return@withContext
+                        }
                         _rating.visibility = View.VISIBLE;
                         _rating.setRating(
                             rating,
@@ -1851,7 +1863,7 @@ class VideoDetailView : ConstraintLayout {
             _buttonMore.visibility = View.VISIBLE
             _buttonPins.visibility = View.VISIBLE
             _layoutRating.visibility = View.VISIBLE
-            _rating.visibility = View.VISIBLE;
+            _rating.visibility = if (StatePolycentric.instance.enabled) View.VISIBLE else View.GONE;
             _layoutChangeBottomSection.visibility = View.VISIBLE
         }
 

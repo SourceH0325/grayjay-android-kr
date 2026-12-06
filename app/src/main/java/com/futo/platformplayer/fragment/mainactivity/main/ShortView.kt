@@ -705,6 +705,7 @@ class ShortView : FrameLayout {
 
         loadLikesTask?.cancel()
         onLikeDislikeUpdated.remove(this@ShortView)
+        if (!StatePolycentric.instance.enabled) return
         loadLikesTask =
             TaskHandler<IPlatformVideo, Pair<RatingLikeDislikes, Boolean?>>(
                 StateApp.instance.scopeGetter, {

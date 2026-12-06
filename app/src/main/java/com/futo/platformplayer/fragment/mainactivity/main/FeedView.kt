@@ -319,8 +319,8 @@ abstract class FeedView<TFragment, TResult, TConverted, TPager, TViewHolder> : L
 
         if (!options.isNullOrEmpty()) {
             val allOptions = arrayListOf<String>();
-            allOptions.add("Default");
-            allOptions.addAll(options);
+            allOptions.add(context.getString(R.string.sort_default));
+            allOptions.addAll(options.map { com.futo.platformplayer.api.media.models.ResultCapabilities.localizeSort(context, it) });
 
             _spinnerSortBy.adapter = ArrayAdapter(context, R.layout.spinner_item_simple, allOptions).also {
                 it.setDropDownViewResource(R.layout.spinner_dropdownitem_simple);

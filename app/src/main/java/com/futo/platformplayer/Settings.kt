@@ -141,6 +141,23 @@ class Settings : FragmentedStorageFileJson() {
         }
     }
 
+    @FormField(R.string.bottom_bar_settings, "group", R.string.bottom_bar_settings_desc, -3)
+    var bottomBar = BottomBar();
+    @Serializable
+    class BottomBar {
+        @FormField(R.string.hide_bottom_bar_subscriptions, FieldForm.TOGGLE, R.string.hide_bottom_bar_subscriptions_desc, 0, "hide_tab_subscriptions")
+        @Serializable(with = FlexibleBooleanSerializer::class)
+        var hideSubscriptions: Boolean = false;
+
+        @FormField(R.string.hide_bottom_bar_library, FieldForm.TOGGLE, R.string.hide_bottom_bar_library_desc, 1, "hide_tab_library")
+        @Serializable(with = FlexibleBooleanSerializer::class)
+        var hideLibrary: Boolean = false;
+
+        @FormField(R.string.hide_bottom_bar_creators, FieldForm.TOGGLE, R.string.hide_bottom_bar_creators_desc, 2, "hide_tab_creators")
+        @Serializable(with = FlexibleBooleanSerializer::class)
+        var hideCreators: Boolean = false;
+    }
+
 
 
     @FormField(R.string.import_data, FieldForm.BUTTON, R.string.import_data_description, -3)

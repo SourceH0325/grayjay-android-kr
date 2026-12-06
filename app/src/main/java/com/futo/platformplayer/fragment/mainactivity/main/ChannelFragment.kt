@@ -441,23 +441,26 @@ class ChannelFragment : MainFragment() {
             if (channelDisplayName != channel.name) {
                 _fragment.topBar?.onShown(channelDisplayName)
             }
+            val cachedSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives)
+            val initialSubs = cachedSubs ?: channel.subscribers
             _textChannelSub.text =
-                if (channel.subscribers > 0) "${channel.subscribers.toHumanNumber()} " + context.getString(
+                if (initialSubs > 0) "${initialSubs.toHumanNumber()} " + context.getString(
                     R.string.subscribers
                 ).lowercase() else ""
             YouTubeTitleResolver.resolveChannelInfoAsync(
                 channel.url,
                 channelDisplayName,
                 channel.description,
-                channel.subscribers
+                initialSubs
             ) { info ->
                 if (_textChannel.tag == channel.url) {
                     if (!info.name.isNullOrBlank()) {
                         _textChannel.text = info.name
                         _fragment.topBar?.onShown(info.name)
                     }
-                    if (channel.subscribers <= 0 && (info.subscribers ?: 0L) > 0L) {
-                        _textChannelSub.text = "${info.subscribers!!.toHumanNumber()} " + context.getString(
+                    val authoritativeSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives) ?: info.subscribers
+                    if ((authoritativeSubs ?: 0L) > 0L) {
+                        _textChannelSub.text = "${authoritativeSubs!!.toHumanNumber()} " + context.getString(
                             R.string.subscribers
                         ).lowercase()
                     }

@@ -74,7 +74,9 @@ class ChannelAboutFragment : Fragment, IChannelTabFragment {
         _textName?.tag = channel.url
         _textName?.text = displayName;
 
-        val metadata = if(channel.subscribers > 0) "${channel.subscribers.toHumanNumber()} " + (context?.getString(R.string.subscribers)?.lowercase() ?: "") else "";
+        val cachedSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives)
+        val initialSubs = cachedSubs ?: channel.subscribers
+        val metadata = if(initialSubs > 0) "${initialSubs.toHumanNumber()} " + (context?.getString(R.string.subscribers)?.lowercase() ?: "") else "";
         _textMetadata?.text = metadata;
         _lastChannel = channel;
         setLinks(channel.links, displayName);
@@ -83,7 +85,7 @@ class ChannelAboutFragment : Fragment, IChannelTabFragment {
             channel.url,
             displayName,
             channel.description,
-            channel.subscribers
+            initialSubs
         ) { info ->
             if (_textName?.tag != channel.url) return@resolveChannelInfoAsync
             if (!info.name.isNullOrBlank()) {
@@ -93,8 +95,9 @@ class ChannelAboutFragment : Fragment, IChannelTabFragment {
             if (!info.description.isNullOrBlank()) {
                 _textDescription?.text = info.description.fixHtmlLinks()
             }
-            if (channel.subscribers <= 0 && (info.subscribers ?: 0L) > 0L) {
-                _textMetadata?.text = "${info.subscribers!!.toHumanNumber()} " + (context?.getString(R.string.subscribers)?.lowercase() ?: "")
+            val authoritativeSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives) ?: info.subscribers
+            if ((authoritativeSubs ?: 0L) > 0L) {
+                _textMetadata?.text = "${authoritativeSubs!!.toHumanNumber()} " + (context?.getString(R.string.subscribers)?.lowercase() ?: "")
             }
         }
     }
