@@ -3432,13 +3432,13 @@ class VideoDetailView : ConstraintLayout {
         else
             RemoteAction(Icon.createWithResource(context, R.drawable.ic_play_notif), context.getString(R.string.play), context.getString(R.string.resumes_the_video), MediaControlReceiver.getPlayIntent(context, 1));
 
-        val prevAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_skip_previous), context.getString(R.string.previous), context.getString(R.string.previous), MediaControlReceiver.getPrevIntent(context, 3));
+        val toBackgroundAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_screen_share), context.getString(R.string.background), context.getString(R.string.background_switch_audio), MediaControlReceiver.getToBackgroundIntent(context, 7));
         val nextAction = RemoteAction(Icon.createWithResource(context, R.drawable.ic_skip_next), context.getString(R.string.next), context.getString(R.string.next), MediaControlReceiver.getNextIntent(context, 4));
 
         val params = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(videoSourceWidth, videoSourceHeight))
             .setSourceRectHint(r)
-            .setActions(listOf(prevAction, playpauseAction, nextAction))
+            .setActions(listOf(toBackgroundAction, playpauseAction, nextAction))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             params.setAutoEnterEnabled(shouldEnterPictureInPicture)
