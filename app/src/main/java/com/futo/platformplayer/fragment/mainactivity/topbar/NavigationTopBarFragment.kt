@@ -33,6 +33,10 @@ class NavigationTopBarFragment : TopFragment() {
         }
     }
 
+    fun setTitle(title: String) {
+        _textTitle?.text = title;
+    }
+
     override fun onShown(parameter: Any?) {
         if(parameter is IPlatformChannel) {
             _textTitle?.text = parameter.name;
@@ -78,16 +82,20 @@ class NavigationTopBarFragment : TopFragment() {
         _buttonCast?.cleanup();
         _buttonCast = null;
         _textTitle = null;
+        _menuItems = null;
     }
 
     fun setMenuItems(items: List<Pair<Int, ()->Unit>>) {
-        _menuItems?.removeAllViews();
+        val menuContainer = _menuItems ?: return;
+        menuContainer.removeAllViews();
+        if (items.isEmpty()) return;
+        val ctx = context ?: return;
 
-        val dp4 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, resources.displayMetrics).toInt();
-        val dp9 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 9f, resources.displayMetrics).toInt();
+        val dp4 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, ctx.resources.displayMetrics).toInt();
+        val dp9 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 9f, ctx.resources.displayMetrics).toInt();
 
         for(item in items) {
-            val compatImageItem = AppCompatImageView(requireContext());
+            val compatImageItem = AppCompatImageView(ctx);
             compatImageItem.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT);
             compatImageItem.setImageResource(item.first);
             compatImageItem.setPadding(dp4, dp9, dp4, dp9);
@@ -96,7 +104,7 @@ class NavigationTopBarFragment : TopFragment() {
                 item.second.invoke();
             };
 
-            _menuItems?.addView(compatImageItem);
+            menuContainer.addView(compatImageItem);
         }
     }
 

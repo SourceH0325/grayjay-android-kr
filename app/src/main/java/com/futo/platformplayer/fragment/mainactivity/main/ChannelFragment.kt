@@ -439,7 +439,7 @@ class ChannelFragment : MainFragment() {
             _textChannel.tag = channel.url
             _textChannel.text = channelDisplayName
             if (channelDisplayName != channel.name) {
-                _fragment.topBar?.onShown(channelDisplayName)
+                (_fragment.topBar as? NavigationTopBarFragment)?.setTitle(channelDisplayName)
             }
             val cachedSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives)
             val initialSubs = cachedSubs ?: channel.subscribers
@@ -453,10 +453,10 @@ class ChannelFragment : MainFragment() {
                 channel.description,
                 initialSubs
             ) { info ->
-                if (_textChannel.tag == channel.url) {
+                if (_fragment.isAdded && _textChannel.tag == channel.url) {
                     if (!info.name.isNullOrBlank()) {
                         _textChannel.text = info.name
-                        _fragment.topBar?.onShown(info.name)
+                        (_fragment.topBar as? NavigationTopBarFragment)?.setTitle(info.name)
                     }
                     val authoritativeSubs = YouTubeTitleResolver.getCachedChannelSubscribers(channel.url, channel.urlAlternatives) ?: info.subscribers
                     if ((authoritativeSubs ?: 0L) > 0L) {

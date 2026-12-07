@@ -28,9 +28,21 @@ local.properties
 *.ap_
 *.dex
 *.class
+*.idsig
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
 key.properties
+.env
+.env.*
+
+# Python virtualenv (Play Store script)
+.venv-playstore/
+__pycache__/
+*.pyc
 
 # Logs & temporary files
 *.log
